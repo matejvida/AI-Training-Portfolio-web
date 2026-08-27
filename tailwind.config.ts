@@ -23,11 +23,18 @@ const config: Config = {
       },
       animation: {
         "fade-in": "fadeIn 0.6s ease-out forwards",
+        // Page-level enter animation (components/PageTransition.tsx). Ends at
+        // opacity 1 so a page can never be left invisible.
+        "page-in": "pageIn 0.3s ease-out both",
         blob: "blob 18s infinite ease-in-out",
       },
       keyframes: {
         fadeIn: {
           "0%": { opacity: "0", transform: "translateY(12px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        pageIn: {
+          "0%": { opacity: "0", transform: "translateY(10px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
         blob: {
