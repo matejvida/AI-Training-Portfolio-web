@@ -6,7 +6,7 @@ A portfolio site built with [Next.js](https://nextjs.org/), TypeScript, and Tail
 - **GitHub** (`/projects`) - a grid of GitHub repositories with descriptions, the reasoning behind each one, and clone instructions.
 - **Blog** (`/blog`) - blog posts with cover images, each navigable from a left-hand sidebar in the same way as the CV page.
 
-Blog posts and GitHub projects are stored in a SQLite database and read on each request (see [Content database](#content-database)). A floating AI chat widget (bottom-right, on every page) answers visitor questions grounded in the CV and GitHub project data.
+Blog posts and GitHub projects are stored in a SQLite database and read on each request (see [Content database](#content-database)), and managed through a password-protected [admin area](#admin-area) at `/admin`. A floating AI chat widget (bottom-right, on every page) answers visitor questions grounded in the CV, GitHub project, and blog data.
 
 ## Prerequisites
 
@@ -56,6 +56,7 @@ app/                  Next.js App Router: pages, layout, global styles, API rout
   page.tsx             The CV page ("/")
   projects/page.tsx    The GitHub projects page ("/projects")
   blog/page.tsx        The blog ("/blog")
+  admin/               Password-protected admin area ("/admin") + its server actions
   api/contact/         Contact form submission endpoint
   api/chat/            AI chat widget endpoint (calls the Anthropic API)
 components/
@@ -73,6 +74,8 @@ components/
 data/                  Page content as typed data; also the seed data for the database
 lib/
   db.ts                SQLite access layer (blog posts + GitHub projects)
+  auth.ts              Admin password hashing and session handling
+  github.ts            Fetches public repo metadata from the GitHub API
   sections.ts          CV section ids/labels
   useActiveSection.ts  Scroll-spy hook powering the sidebars
   cvContext.ts         Builds the chat assistant's system prompt
@@ -98,7 +101,7 @@ Content lives in `data/*.ts`, separate from the components that render it. There
 - `data/githubProjects.ts` - GitHub repositories shown on `/projects` - **currently 5 placeholder entries**
 - `data/blogPosts.ts` - blog posts shown on `/blog` - **currently 5 placeholder entries**
 
-For the database-backed content, editing the file alone is not enough once the database exists: run `npm run db:reset` to drop it and re-seed from the updated file.
+For the database-backed content the easiest route is the [admin area](#admin-area) at `/admin`, which writes to the database directly. Editing these seed files only affects a _fresh_ database: once one exists, run `npm run db:reset` to drop it and re-seed from the updated files (this also clears the admin password and all sessions).
 
 ## Content database
 
@@ -108,6 +111,40 @@ Blog posts and GitHub projects are stored in a [SQLite](https://www.sqlite.org/)
 - **Re-seeding is opt-in.** Seeding only happens when a table is empty, so restarting the app never overwrites content you have edited in the database. To start over, run `npm run db:reset`.
 - **The database file is gitignored** - it is generated, and the seed files in `data/` are the version-controlled source of truth.
 - **All access goes through `lib/db.ts`.** If you outgrow SQLite (e.g. you want to edit posts from a hosted admin UI), swapping in Postgres means rewriting that one file - the pages call `getBlogPosts()` / `getGithubProjects()` and don't know what's behind them.
+
+## Admin area
+
+`/admin` is a password-protected page for managing blog posts and GitHub projects without editing files. It is deliberately unlisted - there is no link to it in the site navigation, and it is marked `noindex`.
+
+### First-time setup
+
+1. Add a password to `.env.local`:
+
+   ```bash
+   ADMIN_PASSWORD='choose-a-long-unique-password'
+   ```
+
+2. Restart the server and open [http://localhost:3000/admin](http://localhost:3000/admin).
+3. Sign in. On that first sign-in the password is hashed into the database, and **the database becomes authoritative** - changing `ADMIN_PASSWORD` afterwards has no effect. Change it from the admin page's Password tab instead.
+
+Without `ADMIN_PASSWORD` set, the admin page stays locked and says so, rather than being open to whoever finds it.
+
+### What you can do there
+
+- **Blog posts** - create, edit, and delete posts. The slug is derived from the title unless you set one. Cover images must be local paths under `public/` (e.g. `/blog/cover-1.svg`), because `next/image` is not configured for remote hosts.
+- **GitHub repos** - paste a **public** repository link and press **Fetch**: the title, description, tech stack (language + topics), URL, and clone command are pulled from the GitHub API and filled into the form. Review them, add _why you built it_ (GitHub can't know that), and save. You can also add or edit projects entirely by hand.
+- **Password** - change the admin password.
+
+Changes are written straight to the database, so they appear on `/blog` and `/projects` immediately.
+
+### How the login is protected
+
+- The password is stored only as a **scrypt hash** with a random salt - never in plaintext - and verified in constant time.
+- The session cookie holds a random 32-byte token; the database stores only its SHA-256, so a leaked database cannot be used to forge a session. The cookie is `httpOnly` and `sameSite=lax` (and `secure` in production), and expires after 8 hours.
+- Failed logins are throttled (8 attempts per 15 minutes, per server process).
+- **Every** admin action re-checks the session on the server. Hiding a button in the UI is not access control, so the check lives in the server actions, not the components.
+
+If you deploy this publicly, use a long unique password and serve the site over HTTPS - the session cookie is only marked `secure` when `NODE_ENV=production`.
 
 ### Deploying with the database
 
@@ -142,7 +179,8 @@ Without a key set, the widget still renders but replies with a short message exp
 
 This is a standard Next.js app and can be deployed to any platform that supports Node.js (a VPS or container with `npm run build && npm run start`, Netlify, Vercel, etc.). Two things to set up on the host:
 
-- Set `ANTHROPIC_API_KEY` if you want the chat widget to work in production. Nothing else needs an environment variable.
+- Set `ANTHROPIC_API_KEY` if you want the chat widget to work in production, and `ADMIN_PASSWORD` to unlock `/admin`. `GITHUB_TOKEN` is optional (it only raises the GitHub API rate limit).
+- Serve over HTTPS. The admin session cookie is only marked `secure` when `NODE_ENV=production`, and sending it over plain HTTP would expose it.
 - Give the app a **persistent writable disk** for the SQLite database, or switch `lib/db.ts` to a hosted database - see [Deploying with the database](#deploying-with-the-database) above.
 
 ## Documentation for contributors and AI assistants

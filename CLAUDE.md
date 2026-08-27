@@ -4,7 +4,7 @@ This file orients AI coding assistants (Claude Code and similar tools) working i
 
 ## What this project is
 
-A personal portfolio site for Matej Vida (Technical Project Manager / Engineering Leader), built to be run locally or self-hosted. It has three pages - `/` (a one-page CV), `/projects` (GitHub repositories), and `/blog` - switched via a top nav with an animated transition. It is intentionally small and simple - resist the urge to add architecture it doesn't need.
+A personal portfolio site for Matej Vida (Technical Project Manager / Engineering Leader), built to be run locally or self-hosted. It has three public pages - `/` (a one-page CV), `/projects` (GitHub repositories), and `/blog` - switched via a top nav with an animated transition, plus an unlisted password-protected admin area at `/admin`. It is intentionally small and simple - resist the urge to add architecture it doesn't need.
 
 ## Stack
 
@@ -14,7 +14,8 @@ A personal portfolio site for Matej Vida (Technical Project Manager / Engineerin
 - lucide-react for icons
 - `@anthropic-ai/sdk`, used only by the chat widget's API route to call the Anthropic API
 - `better-sqlite3` for the content database (blog posts + GitHub projects), accessed only through `lib/db.ts`
-- No auth; the Anthropic API is the one external service, and only the chat widget depends on it - the rest of the site works without it
+- Node's built-in `crypto` (scrypt) for the admin password and sessions - no auth library, no third-party identity provider
+- External services are optional: the Anthropic API (chat widget only) and the GitHub API (the admin's repo import only). The public pages work without either.
 
 ## Where things live
 
@@ -39,11 +40,27 @@ A personal portfolio site for Matej Vida (Technical Project Manager / Engineerin
 
 Blog posts and GitHub projects are **not** rendered straight from `data/*.ts` - they live in a SQLite database read per request:
 
-- `lib/db.ts` is the only file that touches the database. It opens `db/portfolio.db`, runs `CREATE TABLE IF NOT EXISTS` migrations, and seeds from `data/blogPosts.ts` / `data/githubProjects.ts` **only when a table is empty**, so a restart never clobbers edited rows. It's marked `server-only`; never import it from a client component.
+- `lib/db.ts` is the only file that touches the database. It opens `db/portfolio.db`, runs `CREATE TABLE IF NOT EXISTS` migrations, and seeds from `data/blogPosts.ts` / `data/githubProjects.ts` **only when a table is empty**, so a restart never clobbers rows edited through `/admin`. It's marked `server-only`; never import it from a client component.
+- The write functions in `lib/db.ts` (`upsert*`, `delete*`, and the `admin_*` helpers) do **not** check authorization - that check belongs at the server-action boundary. Don't call them from anywhere that hasn't verified the session.
+- `npm run db:reset` also wipes the admin password hash and all sessions, not just content.
 - Pages that read it (`app/blog/page.tsx`, `app/projects/page.tsx`) set `export const dynamic = "force-dynamic"`. Without that, Next.js would prerender them at build time and database edits would never appear. Keep it if you touch those files.
 - `better-sqlite3` is native, so it's listed in `serverComponentsExternalPackages` in `next.config.mjs`. Removing that breaks the build.
 - `db/` is gitignored. `npm run db:reset` deletes it so the next request re-seeds from `data/`.
 - If asked to change blog/project _content_, edit the seed file **and** tell the user to run `npm run db:reset` - editing the file alone won't change what an existing database serves.
+
+### Admin area and its security invariants
+
+`/admin` manages blog posts and GitHub projects. It is unlisted (no nav link, `robots: noindex`) but that is obscurity, not security - the real protection is below. **Do not weaken any of these:**
+
+- `lib/auth.ts` owns passwords and sessions. Passwords are stored as **scrypt hashes** with a random salt and compared with `timingSafeEqual`. Never store, log, or return a plaintext password, and never swap the KDF for a plain hash like SHA-256.
+- The session cookie holds a random token; the database stores only its SHA-256 (`admin_sessions.token_hash`). Keep it that way - storing raw tokens would let a database leak forge sessions. The cookie must stay `httpOnly`, `sameSite: "lax"`, and `secure` in production.
+- **Every server action in `app/admin/actions.ts` calls `requireAdmin()` first.** Server actions are network endpoints; a hidden button is not access control. If you add an action, add the check - and put it before anything reads or writes data.
+- `app/admin/page.tsx` checks `isAuthenticated()` _before_ loading any content, so an unauthenticated request never receives post or project data in the payload.
+- The password is seeded from `ADMIN_PASSWORD` only when no hash exists yet; after that the database wins, so a stale env var can't silently revert a changed password. If the env var is unset and no hash exists, the page stays **locked** - never make an unauthenticated "set initial password" screen, which would let the first visitor claim the admin account.
+- Login failures are throttled in-process (`lib/auth.ts`). It resets on restart and is per-process by design; move it to the database before running multiple instances.
+- Do not add a nav link to `/admin`, and do not disable the `noindex`.
+
+`lib/github.ts` fetches public repo metadata for the admin's "Fetch" button. It refuses non-public repos, times out after 10s, and maps GitHub errors (404 / rate limit) to readable messages. It is only ever called from an authenticated action.
 
 ### Layout offset math (fragile - read before touching top spacing)
 
@@ -86,7 +103,8 @@ There is no test suite (a small marketing/portfolio site doesn't warrant one). T
 
 ## Things to avoid
 
-- Don't add a CMS or auth. A database _is_ now in use (SQLite via `lib/db.ts`) for blog posts and GitHub projects - that was a deliberate request - but don't extend it to content that has no reason to be dynamic.
-- Don't commit `.env.local`, the `db/` folder, the `private/` folder, or any personal data beyond what's already reflected in `data/*.ts`.
+- A database and a single-password admin login _are_ now in use (both deliberate requests). Don't extend the database to content that has no reason to be dynamic, and don't grow the auth into multi-user accounts or roles without being asked.
+- Don't commit `.env.local`, the `db/` folder, the `private/` folder, or any personal data beyond what's already reflected in `data/*.ts`. The database holds the admin password hash - never commit it or paste its contents anywhere.
+- Never hardcode a password, token, or session value into the repo - tests and fixtures included. If you set one up while testing, delete the `db/` folder and `.env.local` afterwards so a known credential doesn't survive.
 - Don't change the one-page/left-sidebar navigation structure of the CV page, or the three-page/top-nav structure of the site overall, without being asked - both are deliberate product requirements, not incidental choices.
 - Don't narrow what the chat assistant knows about. Its context (`lib/cvContext.ts`) deliberately covers the CV, GitHub projects, and blog posts - all of the site's own content.

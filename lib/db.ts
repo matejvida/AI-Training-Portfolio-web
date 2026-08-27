@@ -62,6 +62,20 @@ function migrate(database: Database.Database): void {
       clone_command TEXT NOT NULL,
       sort_order    INTEGER NOT NULL
     );
+
+    -- Single-row table (id is pinned to 1) holding the admin password hash.
+    CREATE TABLE IF NOT EXISTS admin_auth (
+      id            INTEGER PRIMARY KEY CHECK (id = 1),
+      password_hash TEXT NOT NULL,
+      updated_at    TEXT NOT NULL
+    );
+
+    -- Stores the SHA-256 of each session token, never the token itself.
+    CREATE TABLE IF NOT EXISTS admin_sessions (
+      token_hash TEXT PRIMARY KEY,
+      created_at TEXT NOT NULL,
+      expires_at TEXT NOT NULL
+    );
   `);
 }
 
@@ -161,4 +175,108 @@ export function getGithubProjects(): GithubProject[] {
     githubUrl: row.github_url,
     cloneCommand: row.clone_command,
   }));
+}
+
+/* ------------------------------------------------------------------ *
+ * Admin writes
+ *
+ * Called only from server actions that have already verified an admin
+ * session (see lib/auth.ts). These functions do not check authorization
+ * themselves - keep that check at the action boundary.
+ * ------------------------------------------------------------------ */
+
+/** Inserts a post, or replaces the existing one with the same slug. */
+export function upsertBlogPost(post: BlogPost): void {
+  getDb()
+    .prepare(
+      `INSERT INTO blog_posts
+         (slug, title, description, body, cover_image, cover_alt, tags, published_at, reading_minutes)
+       VALUES
+         (@slug, @title, @description, @body, @coverImage, @coverAlt, @tags, @publishedAt, @readingMinutes)
+       ON CONFLICT(slug) DO UPDATE SET
+         title           = excluded.title,
+         description     = excluded.description,
+         body            = excluded.body,
+         cover_image     = excluded.cover_image,
+         cover_alt       = excluded.cover_alt,
+         tags            = excluded.tags,
+         published_at    = excluded.published_at,
+         reading_minutes = excluded.reading_minutes`,
+    )
+    .run({ ...post, tags: JSON.stringify(post.tags) });
+}
+
+export function deleteBlogPost(slug: string): void {
+  getDb().prepare("DELETE FROM blog_posts WHERE slug = ?").run(slug);
+}
+
+/** Inserts a project, or replaces the existing one with the same slug. */
+export function upsertGithubProject(project: GithubProject): void {
+  const db = getDb();
+  const next = db.prepare("SELECT COALESCE(MAX(sort_order) + 1, 0) AS n FROM github_projects").get() as {
+    n: number;
+  };
+
+  db.prepare(
+    `INSERT INTO github_projects
+       (slug, title, description, why_built, tech_stack, github_url, clone_command, sort_order)
+     VALUES
+       (@slug, @title, @description, @whyBuilt, @techStack, @githubUrl, @cloneCommand, @sortOrder)
+     ON CONFLICT(slug) DO UPDATE SET
+       title         = excluded.title,
+       description   = excluded.description,
+       why_built     = excluded.why_built,
+       tech_stack    = excluded.tech_stack,
+       github_url    = excluded.github_url,
+       clone_command = excluded.clone_command`,
+  ).run({
+    ...project,
+    techStack: JSON.stringify(project.techStack),
+    sortOrder: next.n,
+  });
+}
+
+export function deleteGithubProject(slug: string): void {
+  getDb().prepare("DELETE FROM github_projects WHERE slug = ?").run(slug);
+}
+
+/* ------------------------------------------------------------------ *
+ * Admin auth storage (see lib/auth.ts for the hashing and session logic)
+ * ------------------------------------------------------------------ */
+
+export function getAdminPasswordHash(): string | null {
+  const row = getDb().prepare("SELECT password_hash FROM admin_auth WHERE id = 1").get() as
+    { password_hash: string } | undefined;
+  return row?.password_hash ?? null;
+}
+
+export function setAdminPasswordHash(hash: string): void {
+  getDb()
+    .prepare(
+      `INSERT INTO admin_auth (id, password_hash, updated_at)
+       VALUES (1, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET password_hash = excluded.password_hash, updated_at = excluded.updated_at`,
+    )
+    .run(hash, new Date().toISOString());
+}
+
+export function createAdminSession(tokenHash: string, expiresAt: string): void {
+  getDb()
+    .prepare("INSERT INTO admin_sessions (token_hash, created_at, expires_at) VALUES (?, ?, ?)")
+    .run(tokenHash, new Date().toISOString(), expiresAt);
+}
+
+export function isAdminSessionValid(tokenHash: string, nowIso: string): boolean {
+  const row = getDb()
+    .prepare("SELECT 1 AS ok FROM admin_sessions WHERE token_hash = ? AND expires_at > ?")
+    .get(tokenHash, nowIso) as { ok: number } | undefined;
+  return row !== undefined;
+}
+
+export function deleteAdminSession(tokenHash: string): void {
+  getDb().prepare("DELETE FROM admin_sessions WHERE token_hash = ?").run(tokenHash);
+}
+
+export function deleteExpiredAdminSessions(): void {
+  getDb().prepare("DELETE FROM admin_sessions WHERE expires_at <= ?").run(new Date().toISOString());
 }

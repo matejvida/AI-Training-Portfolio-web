@@ -28,6 +28,15 @@ Conventions for this repository. Keep changes consistent with these rules so the
 - `lib/db.ts` is `server-only`. Never import it - directly or transitively - from a `"use client"` component. Pass the loaded data down as props instead (see `app/blog/page.tsx` handing posts to `BlogSidebar`).
 - Any page that reads the database must set `export const dynamic = "force-dynamic"`, otherwise Next.js prerenders it at build time and later database edits never appear.
 - Row shapes are `snake_case` in SQL and mapped to `camelCase` domain types inside `lib/db.ts`. Keep that mapping in the query functions so the rest of the app only sees the domain types.
+- Write functions in `lib/db.ts` assume the caller has already authorized the request. Authorization belongs at the server-action boundary, not in the data layer.
+
+## Admin and authentication
+
+- Mutations from the admin UI are **server actions** in `app/admin/actions.ts`, not API routes. (The two API routes that remain, `/api/chat` and `/api/contact`, are called from client components and predate this.)
+- Every action starts with `requireAdmin()`. Server actions are reachable endpoints - a hidden or disabled button proves nothing about who is calling.
+- Validate and normalize input inside the action (slugs, dates, numeric ranges, list fields), and return a readable `{ ok, error }` rather than throwing raw errors at the user.
+- Passwords: scrypt with a random salt, compared using `timingSafeEqual`. Session tokens: random bytes in the cookie, only the SHA-256 in the database. Don't introduce a weaker scheme.
+- Never log or return secrets - passwords, session tokens, or API keys - even in error paths.
 
 ## Styling
 
