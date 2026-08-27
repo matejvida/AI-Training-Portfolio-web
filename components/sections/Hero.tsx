@@ -9,7 +9,7 @@ export function Hero() {
   return (
     <section
       id="about"
-      className="flex min-h-[calc(100vh-3.25rem)] flex-col justify-center py-24 md:min-h-screen"
+      className="flex min-h-[calc(100vh-6.25rem)] flex-col justify-center py-24 md:min-h-[calc(100vh-3rem)]"
     >
       <motion.p
         initial={{ opacity: 0, y: 10 }}

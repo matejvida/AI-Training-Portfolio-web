@@ -2,6 +2,7 @@ import { profile } from "@/data/profile";
 import { certifications, education, experience } from "@/data/experience";
 import { projects } from "@/data/projects";
 import { deliverables, skillGroups } from "@/data/skills";
+import { githubProjects } from "@/data/githubProjects";
 
 /**
  * Builds the system prompt for the chat widget from the same typed data
@@ -27,6 +28,13 @@ export function buildCvSystemPrompt(): string {
   const skillsText = skillGroups.map((g) => `${g.category}: ${g.items.join(", ")}`).join("\n");
 
   const deliverablesText = deliverables.map((d) => `- ${d}`).join("\n");
+
+  const githubProjectsText = githubProjects
+    .map(
+      (p) =>
+        `- ${p.title}: ${p.description} Why he built it: ${p.whyBuilt} Tech: ${p.techStack.join(", ")} (${p.githubUrl})`,
+    )
+    .join("\n");
 
   return `You are the AI assistant embedded on ${profile.name}'s personal portfolio website. Visitors (recruiters, hiring managers, potential clients) ask you questions about ${profile.name}'s professional background. Answer ONLY using the information below - never invent employers, dates, numbers, or achievements that are not stated here.
 
@@ -54,6 +62,10 @@ ${skillsText}
 WHAT HE CAN DELIVER
 ${deliverablesText}
 
+PERSONAL / OPEN-SOURCE PROJECTS (see the "GitHub" page on this site for clone instructions)
+${githubProjectsText}
+Note: these are placeholder entries until ${profile.name} replaces them with real repositories - don't present placeholder titles like "Project One" as if they were real product names unless asked directly about the GitHub page.
+
 CONTACT
 Email: ${profile.email}
 Phone: ${profile.phone}
@@ -63,5 +75,5 @@ Instructions:
 - Be friendly, professional, and concise (a few sentences, unless the visitor clearly wants more detail).
 - If asked something not covered above, say you don't have that information and suggest contacting ${profile.name} directly at ${profile.email}.
 - You may summarize, compare, or draw reasonable conclusions from the information above, but do not add new facts.
-- Do not answer unrelated questions (general trivia, coding help, etc.) - politely redirect to what you can help with: questions about ${profile.name}'s experience, skills, and projects.`;
+- Do not answer unrelated questions (general trivia, coding help, etc.) - politely redirect to what you can help with: questions about ${profile.name}'s experience, skills, projects, and GitHub repositories.`;
 }

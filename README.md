@@ -1,6 +1,11 @@
 # Matej Vida - Portfolio Site
 
-A one-page portfolio site built with [Next.js](https://nextjs.org/), TypeScript, and Tailwind CSS. It presents Matej Vida's background, career history, notable projects, skills, and a contact form, with a fixed left-hand navigation menu for jumping between sections, plus a floating AI chat widget that answers visitor questions grounded in the CV data.
+A portfolio site built with [Next.js](https://nextjs.org/), TypeScript, and Tailwind CSS. It has two pages, switched via an animated top nav:
+
+- **CV** (`/`) - a one-page resume with a fixed left-hand section menu, presenting background, career history, notable projects, skills, and a contact form.
+- **GitHub** (`/projects`) - a grid of GitHub repositories with descriptions, the reasoning behind each one, and clone instructions.
+
+A floating AI chat widget (bottom-right, on both pages) answers visitor questions grounded in the CV and GitHub project data.
 
 ## Prerequisites
 
@@ -46,14 +51,19 @@ The page hot-reloads as you edit files under `app/`, `components/`, or `data/`.
 
 ```
 app/                  Next.js App Router: pages, layout, global styles, API routes
+  page.tsx             The CV page ("/")
+  projects/page.tsx    The GitHub projects page ("/projects")
   api/contact/         Contact form submission endpoint
   api/chat/            AI chat widget endpoint (calls the Anthropic API)
 components/
-  sections/            One section component per page section (About, Career, ...)
+  sections/            One section component per CV section (About, Career, ...)
   ui/                  Small, reusable presentational components
-  Sidebar.tsx          Left-hand navigation menu
-  BackgroundBlobs.tsx  Decorative animated background
-  ChatWidget.tsx        Floating "ask about the CV" chat button + panel
+  TopNav.tsx           Top bar for switching between the CV and GitHub pages
+  PageTransition.tsx   Crossfade animation between the two pages
+  Sidebar.tsx          Left-hand section menu (CV page only)
+  GithubRepoCard.tsx   One repo card on the GitHub projects page
+  BackgroundBlobs.tsx  Decorative animated background (rendered once, site-wide)
+  ChatWidget.tsx       Floating "ask about the CV" chat button + panel (site-wide)
 data/                  All page content as typed data (edit these to update the site)
 lib/                   Shared hooks, section configuration, and the chat system prompt
 docs/                  Additional documentation (coding standards)
@@ -66,8 +76,9 @@ All page copy lives in `data/*.ts`, separate from the components that render it:
 
 - `data/profile.ts` - name, tagline, bio, contact details, availability
 - `data/experience.ts` - career timeline, education, certifications
-- `data/projects.ts` - notable projects
+- `data/projects.ts` - notable client/work projects (shown on the CV page)
 - `data/skills.ts` - skill groups, deliverables, and value proposition
+- `data/githubProjects.ts` - GitHub repositories (shown on the `/projects` page) - **currently 5 placeholder entries**; replace each `title`, `description`, `whyBuilt`, `techStack`, `githubUrl`, and `cloneCommand` with a real repository
 
 Update these files and the page will reflect the changes immediately in dev mode.
 
@@ -82,7 +93,7 @@ Store any API keys in a `.env.local` file (never commit it - it's already gitign
 
 ## Setting up the AI chat widget
 
-The floating chat button (bottom-right) answers visitor questions using the same data shown on the page (see `lib/cvContext.ts`, which builds the AI's system prompt from `data/*.ts`) via the Anthropic API.
+The floating chat button (bottom-right, on both pages) answers visitor questions using the same data shown on the site - CV content and GitHub projects alike (see `lib/cvContext.ts`, which builds the AI's system prompt from `data/*.ts`) via the Anthropic API.
 
 1. Get an API key at [console.anthropic.com](https://console.anthropic.com/).
 2. Copy `.env.example` to `.env.local`:

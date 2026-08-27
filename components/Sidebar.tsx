@@ -39,8 +39,8 @@ export function Sidebar() {
 
   return (
     <>
-      {/* Mobile top bar */}
-      <div className="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b border-white/5 bg-base-950/80 px-4 py-3 backdrop-blur md:hidden">
+      {/* Mobile top bar - sits below the global TopNav (h-12) */}
+      <div className="fixed inset-x-0 top-12 z-40 flex items-center justify-between border-b border-white/5 bg-base-950/80 px-4 py-3 backdrop-blur md:hidden">
         <span className="font-mono text-sm text-slate-200">{profile.name}</span>
         <button
           aria-label="Toggle navigation menu"
@@ -58,7 +58,7 @@ export function Sidebar() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="fixed inset-x-0 top-[52px] z-40 border-b border-white/5 bg-base-950/95 px-4 py-3 backdrop-blur md:hidden"
+            className="fixed inset-x-0 top-[6.25rem] z-40 border-b border-white/5 bg-base-950/95 px-4 py-3 backdrop-blur md:hidden"
           >
             {sections.map((section) => {
               const Icon = icons[section.icon];
@@ -79,8 +79,8 @@ export function Sidebar() {
         )}
       </AnimatePresence>
 
-      {/* Desktop left sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col justify-between border-r border-white/5 bg-base-950/60 px-6 py-10 backdrop-blur md:flex">
+      {/* Desktop left sidebar - starts below the global TopNav (h-12) */}
+      <aside className="fixed bottom-0 left-0 top-12 z-30 hidden w-64 flex-col justify-between border-r border-white/5 bg-base-950/60 px-6 py-10 backdrop-blur md:flex">
         <div>
           <div className="mb-10">
             <p className="font-mono text-lg font-semibold text-slate-100">{profile.name}</p>

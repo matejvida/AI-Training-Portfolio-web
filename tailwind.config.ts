@@ -16,10 +16,6 @@ const config: Config = {
           500: "#22d3ee",
           600: "#0891b2",
         },
-        violet: {
-          400: "#a78bfa",
-          500: "#8b5cf6",
-        },
       },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],

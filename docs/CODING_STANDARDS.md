@@ -4,7 +4,7 @@ Conventions for this repository. Keep changes consistent with these rules so the
 
 ## General
 
-- Keep it simple: this is a one-page marketing/portfolio site, not an application. Avoid adding state management libraries, routing beyond the App Router, or backend services unless a section genuinely needs one.
+- Keep it simple: this is a small, two-page portfolio site, not an application. Avoid adding state management libraries, extra routes, or backend services unless a section genuinely needs one.
 - Prefer editing an existing file over creating a new one. Only split a component out when it is reused or a single file grows unwieldy (roughly 150+ lines).
 - No dead code, no commented-out blocks, no TODOs left in committed code - open an issue or just do it.
 
@@ -18,18 +18,20 @@ Conventions for this repository. Keep changes consistent with these rules so the
 
 - This project uses the **App Router** (`app/`). Server Components are the default; add `"use client"` only when a component needs hooks, browser APIs, or event handlers (see `components/Sidebar.tsx` or any section with animation for examples).
 - Page content (copy, links, dates) belongs in `data/*.ts`, not hardcoded inside components. Components should read from `data/` and render it.
-- One section of the page = one component under `components/sections/`. Each section owns its `id` (used for anchor navigation) matching the ids declared in `lib/sections.ts`.
+- One section of the CV page = one component under `components/sections/`. Each section owns its `id` (used for anchor navigation) matching the ids declared in `lib/sections.ts`.
+- The site has exactly two top-level routes (`app/page.tsx` and `app/projects/page.tsx`), switched via `components/TopNav.tsx`. Don't add a third page or an alternate way to navigate between them without being asked.
 
 ## Styling
 
 - Tailwind CSS utility classes only - no CSS modules or styled-components. Shared, non-trivial styles (e.g. the glass-card effect) go in `app/globals.css` as a small utility class.
-- Follow the existing color tokens defined in `tailwind.config.ts` (`base`, `accent`, `violet`) rather than introducing new arbitrary colors.
-- Keep the design consistent: dark background, cyan/violet accents, monospace for labels/eyebrows, sans-serif for body copy.
+- Follow the existing color tokens defined in `tailwind.config.ts` (`base`, `accent`) rather than introducing new arbitrary colors.
+- Keep the design consistent: dark background, a single cyan/teal accent, monospace for labels/eyebrows, sans-serif for body copy. The palette was deliberately narrowed to one accent hue for a more professional look - don't reintroduce a second accent color without being asked.
 
 ## Animation
 
 - Use [Framer Motion](https://www.framer.com/motion/) for animation, already a dependency.
 - Use `whileInView` (not `animate`) for content further down the page so it animates in as the user scrolls, and set `viewport={{ once: true }}` so it doesn't replay on every scroll up/down.
+- The crossfade between the CV and GitHub pages is handled once, in `components/PageTransition.tsx` (keyed on `usePathname()`). Don't add a second, competing page-transition mechanism.
 - Keep animations subtle (short durations, small offsets) - this is a professional portfolio, not a motion showcase.
 
 ## Comments
