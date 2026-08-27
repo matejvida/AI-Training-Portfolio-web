@@ -114,18 +114,27 @@ Blog posts and GitHub projects are stored in a [SQLite](https://www.sqlite.org/)
 
 ## Admin area
 
-`/admin` is a password-protected page for managing blog posts and GitHub projects without editing files. It is deliberately unlisted - there is no link to it in the site navigation, and it is marked `noindex`.
+`/admin` is a password-protected page for managing blog posts and GitHub projects without editing files. It is marked `noindex`, and is reachable from the shield icon in the CV page's sidebar footer (next to the LinkedIn icon).
+
+> **Before going live:** that sidebar link makes the admin area publicly discoverable, so the password becomes the only thing protecting it. It was added for demoing - remove it from `components/Sidebar.tsx` if you'd rather keep the admin area unadvertised, and replace the demo password (see below).
 
 ### First-time setup
 
-1. Add a password to `.env.local`:
+A local `.env.local` (gitignored, never committed) is already set up with a short **demo password** so you can try the admin area straight away - open that file to see it.
+
+> **This is a throwaway demo credential.** Replace it with a long, unique password before deploying anywhere public, and don't copy the demo value into a deployed environment. The password is deliberately not written into any committed file, so that cloning or publishing this repo never hands someone a working login.
+
+To set your own:
+
+1. Put it in `.env.local`:
 
    ```bash
    ADMIN_PASSWORD='choose-a-long-unique-password'
    ```
 
-2. Restart the server and open [http://localhost:3000/admin](http://localhost:3000/admin).
-3. Sign in. On that first sign-in the password is hashed into the database, and **the database becomes authoritative** - changing `ADMIN_PASSWORD` afterwards has no effect. Change it from the admin page's Password tab instead.
+2. Delete any existing database (`npm run db:reset`) if you have already signed in once - the stored hash takes priority over the env var.
+3. Restart the server and open [http://localhost:3000/admin](http://localhost:3000/admin).
+4. Sign in. On that first sign-in the password is hashed into the database, and **the database becomes authoritative** - changing `ADMIN_PASSWORD` afterwards has no effect. Change it from the admin page's Password tab instead.
 
 Without `ADMIN_PASSWORD` set, the admin page stays locked and says so, rather than being open to whoever finds it.
 

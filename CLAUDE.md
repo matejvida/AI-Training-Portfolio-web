@@ -58,7 +58,8 @@ Blog posts and GitHub projects are **not** rendered straight from `data/*.ts` - 
 - `app/admin/page.tsx` checks `isAuthenticated()` _before_ loading any content, so an unauthenticated request never receives post or project data in the payload.
 - The password is seeded from `ADMIN_PASSWORD` only when no hash exists yet; after that the database wins, so a stale env var can't silently revert a changed password. If the env var is unset and no hash exists, the page stays **locked** - never make an unauthenticated "set initial password" screen, which would let the first visitor claim the admin account.
 - Login failures are throttled in-process (`lib/auth.ts`). It resets on restart and is per-process by design; move it to the database before running multiple instances.
-- Do not add a nav link to `/admin`, and do not disable the `noindex`.
+- Keep the `noindex` on the admin page.
+- **Currently the CV sidebar footer links to `/admin`** (a shield icon next to LinkedIn), added deliberately so the site can be demoed. That makes the admin area publicly discoverable, so the password is the only thing protecting it - all the more reason not to weaken any of the above. If the site goes live for real, removing that link in `components/Sidebar.tsx` is a reasonable hardening step, but don't remove it unprompted.
 
 `lib/github.ts` fetches public repo metadata for the admin's "Fetch" button. It refuses non-public repos, times out after 10s, and maps GitHub errors (404 / rate limit) to readable messages. It is only ever called from an authenticated action.
 
