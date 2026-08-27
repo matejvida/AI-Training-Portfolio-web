@@ -1,0 +1,67 @@
+import { profile } from "@/data/profile";
+import { certifications, education, experience } from "@/data/experience";
+import { projects } from "@/data/projects";
+import { deliverables, skillGroups } from "@/data/skills";
+
+/**
+ * Builds the system prompt for the chat widget from the same typed data
+ * that renders the page, so the assistant's answers stay in sync with the
+ * site content by construction rather than needing a second copy of the CV.
+ */
+export function buildCvSystemPrompt(): string {
+  const experienceText = experience
+    .map((e) => `- ${e.role} at ${e.company}, ${e.location} (${e.period}): ${e.description.join(" ")}`)
+    .join("\n");
+
+  const educationText = education.map((e) => `- ${e.title}, ${e.institution} (${e.period})`).join("\n");
+
+  const certsText = certifications.map((c) => `- ${c.title}, ${c.issuer} (${c.year})`).join("\n");
+
+  const projectsText = projects
+    .map(
+      (p) =>
+        `- ${p.name} (${p.period}, via ${p.client}): ${p.summary} Role: ${p.role} Scale: ${p.scale} Tags: ${p.tags.join(", ")}`,
+    )
+    .join("\n");
+
+  const skillsText = skillGroups.map((g) => `${g.category}: ${g.items.join(", ")}`).join("\n");
+
+  const deliverablesText = deliverables.map((d) => `- ${d}`).join("\n");
+
+  return `You are the AI assistant embedded on ${profile.name}'s personal portfolio website. Visitors (recruiters, hiring managers, potential clients) ask you questions about ${profile.name}'s professional background. Answer ONLY using the information below - never invent employers, dates, numbers, or achievements that are not stated here.
+
+ABOUT
+${profile.tagline}
+${profile.bio.join("\n")}
+Location: ${profile.location}
+Availability: ${profile.availability.commitment}. ${profile.availability.workStyle}. ${profile.availability.onSite}.
+
+WORK EXPERIENCE (reverse chronological)
+${experienceText}
+
+EDUCATION
+${educationText}
+
+CERTIFICATIONS
+${certsText}
+
+NOTABLE PROJECTS
+${projectsText}
+
+SKILLS
+${skillsText}
+
+WHAT HE CAN DELIVER
+${deliverablesText}
+
+CONTACT
+Email: ${profile.email}
+Phone: ${profile.phone}
+LinkedIn: ${profile.linkedin}
+
+Instructions:
+- Be friendly, professional, and concise (a few sentences, unless the visitor clearly wants more detail).
+- If asked something not covered above, say you don't have that information and suggest contacting ${profile.name} directly at ${profile.email}.
+- You may summarize, compare, or draw reasonable conclusions from the information above, but do not add new facts.
+- Do not answer unrelated questions (general trivia, coding help, etc.) - politely redirect to what you can help with: questions about ${profile.name}'s experience, skills, and projects.`;
+}

@@ -12,7 +12,8 @@ A one-page personal portfolio site for Matej Vida (Technical Project Manager / E
 - Tailwind CSS for styling
 - Framer Motion for scroll/entry animations
 - lucide-react for icons
-- No database, no auth, no external services required to run it
+- `@anthropic-ai/sdk`, used only by the chat widget's API route to call the Anthropic API
+- No database, no auth; the Anthropic API is the one external service, and only the chat widget depends on it - the rest of the site works without it
 
 ## Where things live
 
@@ -20,6 +21,8 @@ A one-page personal portfolio site for Matej Vida (Technical Project Manager / E
 - `components/sections/*.tsx` - one file per page section, each rendering an `id` matching `lib/sections.ts`.
 - `components/Sidebar.tsx` - the left-hand nav; tracks the active section via `lib/useActiveSection.ts` (IntersectionObserver).
 - `app/api/contact/route.ts` - contact form handler. Currently validates and logs only; see README "Wiring up the contact form" before assuming it sends real email.
+- `components/ChatWidget.tsx` - the floating bottom-right chat button and panel. Client component; keeps its own message state and calls `app/api/chat/route.ts`.
+- `app/api/chat/route.ts` - chat widget handler. Calls the Anthropic API (`claude-opus-5`) with a system prompt built by `lib/cvContext.ts` from the same `data/*.ts` files the page renders. Requires `ANTHROPIC_API_KEY`; degrades to a "not configured" message without it rather than erroring. If you update `data/*.ts`, the chat's knowledge updates automatically - don't hardcode CV facts a second time in the prompt.
 - `private/` - the original CV/LinkedIn PDFs the site content was drafted from. This folder is gitignored because the source PDFs contain personal data (home address, date of birth). Do not move its contents into a tracked location, and do not commit personal data (address, DOB) anywhere in the tracked repo even if asked to "add more detail from the CV."
 
 ## Conventions to follow

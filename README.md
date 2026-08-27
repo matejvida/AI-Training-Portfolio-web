@@ -1,6 +1,6 @@
 # Matej Vida - Portfolio Site
 
-A one-page portfolio site built with [Next.js](https://nextjs.org/), TypeScript, and Tailwind CSS. It presents Matej Vida's background, career history, notable projects, skills, and a contact form, with a fixed left-hand navigation menu for jumping between sections.
+A one-page portfolio site built with [Next.js](https://nextjs.org/), TypeScript, and Tailwind CSS. It presents Matej Vida's background, career history, notable projects, skills, and a contact form, with a fixed left-hand navigation menu for jumping between sections, plus a floating AI chat widget that answers visitor questions grounded in the CV data.
 
 ## Prerequisites
 
@@ -47,13 +47,15 @@ The page hot-reloads as you edit files under `app/`, `components/`, or `data/`.
 ```
 app/                  Next.js App Router: pages, layout, global styles, API routes
   api/contact/         Contact form submission endpoint
+  api/chat/            AI chat widget endpoint (calls the Anthropic API)
 components/
   sections/            One section component per page section (About, Career, ...)
   ui/                  Small, reusable presentational components
   Sidebar.tsx          Left-hand navigation menu
   BackgroundBlobs.tsx  Decorative animated background
+  ChatWidget.tsx        Floating "ask about the CV" chat button + panel
 data/                  All page content as typed data (edit these to update the site)
-lib/                   Shared hooks and section configuration
+lib/                   Shared hooks, section configuration, and the chat system prompt
 docs/                  Additional documentation (coding standards)
 private/               Source CV/LinkedIn PDFs (gitignored - contains personal data)
 ```
@@ -78,9 +80,25 @@ The contact form posts to `app/api/contact/route.ts`, which validates the input 
 
 Store any API keys in a `.env.local` file (never commit it - it's already gitignored) and read them with `process.env` inside the route handler.
 
+## Setting up the AI chat widget
+
+The floating chat button (bottom-right) answers visitor questions using the same data shown on the page (see `lib/cvContext.ts`, which builds the AI's system prompt from `data/*.ts`) via the Anthropic API.
+
+1. Get an API key at [console.anthropic.com](https://console.anthropic.com/).
+2. Copy `.env.example` to `.env.local`:
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+3. Set `ANTHROPIC_API_KEY` in `.env.local` to your key.
+4. Restart `npm run dev`.
+
+Without a key set, the widget still renders but replies with a short message explaining it isn't configured yet - the rest of the site is unaffected. Each question sent through the widget makes a real, billed API call to Anthropic on your account.
+
 ## Deploying
 
-This is a standard Next.js app and can be deployed to any platform that supports Node.js (Vercel, Netlify, a VPS with `npm run build && npm run start`, etc.). No environment variables are required unless you wire up the contact form to a real email provider.
+This is a standard Next.js app and can be deployed to any platform that supports Node.js (Vercel, Netlify, a VPS with `npm run build && npm run start`, etc.). Set `ANTHROPIC_API_KEY` as an environment variable on your host if you want the chat widget to work in production; no environment variables are required otherwise.
 
 ## Documentation for contributors and AI assistants
 
