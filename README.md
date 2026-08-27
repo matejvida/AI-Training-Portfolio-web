@@ -124,7 +124,7 @@ Store any API keys in a `.env.local` file (never commit it - it's already gitign
 
 ## Setting up the AI chat widget
 
-The floating chat button (bottom-right, on every page) answers visitor questions using the CV content from `data/*.ts` plus the GitHub projects read from the database (see `lib/cvContext.ts`, which builds the AI's system prompt) via the Anthropic API. Blog posts are deliberately left out of the assistant's context - it's scoped to professional background questions.
+The floating chat button (bottom-right, on every page) answers visitor questions using the CV content from `data/*.ts` plus the GitHub projects and blog posts read from the database (see `lib/cvContext.ts`, which builds the AI's system prompt) via the Anthropic API.
 
 1. Get an API key at [console.anthropic.com](https://console.anthropic.com/).
 2. Copy `.env.example` to `.env.local`:

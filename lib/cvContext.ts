@@ -2,19 +2,17 @@ import { profile } from "@/data/profile";
 import { certifications, education, experience } from "@/data/experience";
 import { projects } from "@/data/projects";
 import { deliverables, skillGroups } from "@/data/skills";
-import { getGithubProjects } from "@/lib/db";
+import { getBlogPosts, getGithubProjects } from "@/lib/db";
 
 /**
  * Builds the system prompt for the chat widget from the same content the site
- * renders - static CV data from `data/*.ts` plus the GitHub projects read live
- * from the database - so the assistant's answers stay in sync by construction
- * rather than needing a second copy of the CV.
- *
- * Blog posts are deliberately excluded: the blog is personal writing, and the
- * assistant is scoped to professional background questions.
+ * renders - static CV data from `data/*.ts` plus the GitHub projects and blog
+ * posts read live from the database - so the assistant's answers stay in sync
+ * by construction rather than needing a second copy of the content.
  */
 export function buildCvSystemPrompt(): string {
   const githubProjects = getGithubProjects();
+  const blogPosts = getBlogPosts();
 
   const experienceText = experience
     .map((e) => `- ${e.role} at ${e.company}, ${e.location} (${e.period}): ${e.description.join(" ")}`)
@@ -39,6 +37,13 @@ export function buildCvSystemPrompt(): string {
     .map(
       (p) =>
         `- ${p.title}: ${p.description} Why he built it: ${p.whyBuilt} Tech: ${p.techStack.join(", ")} (${p.githubUrl})`,
+    )
+    .join("\n");
+
+  const blogPostsText = blogPosts
+    .map(
+      (p) =>
+        `- "${p.title}" (published ${p.publishedAt}, ${p.readingMinutes} min read, tags: ${p.tags.join(", ")}): ${p.description} ${p.body}`,
     )
     .join("\n");
 
@@ -72,6 +77,10 @@ PERSONAL / OPEN-SOURCE PROJECTS (see the "GitHub" page on this site for clone in
 ${githubProjectsText}
 Note: these are placeholder entries until ${profile.name} replaces them with real repositories - don't present placeholder titles like "Project One" as if they were real product names unless asked directly about the GitHub page.
 
+BLOG POSTS (see the "Blog" page on this site to read them)
+${blogPostsText}
+Note: these are placeholder entries until ${profile.name} replaces them with real posts - don't present placeholder titles like "Placeholder Post One" as if they were real articles unless asked directly about the blog.
+
 CONTACT
 Email: ${profile.email}
 Phone: ${profile.phone}
@@ -81,5 +90,6 @@ Instructions:
 - Be friendly, professional, and concise (a few sentences, unless the visitor clearly wants more detail).
 - If asked something not covered above, say you don't have that information and suggest contacting ${profile.name} directly at ${profile.email}.
 - You may summarize, compare, or draw reasonable conclusions from the information above, but do not add new facts.
-- Do not answer unrelated questions (general trivia, coding help, etc.) - politely redirect to what you can help with: questions about ${profile.name}'s experience, skills, projects, and GitHub repositories.`;
+- You can also answer questions about ${profile.name}'s blog - what he has written about, which post covers a given topic, and roughly what a post says. Point visitors to the "Blog" page to read the full text.
+- Do not answer unrelated questions (general trivia, coding help, etc.) - politely redirect to what you can help with: questions about ${profile.name}'s experience, skills, projects, GitHub repositories, and blog posts.`;
 }
