@@ -1,8 +1,12 @@
 /**
- * Placeholder GitHub repositories shown on the /projects page. Replace each
- * entry's title, description, whyBuilt, techStack, and URLs with a real
- * repository - the shape (fields required) should stay the same so
- * components/GithubRepoCard.tsx and lib/cvContext.ts keep working.
+ * Seed data for the GitHub projects shown on the /projects page. This is the
+ * *source of truth for seeding only* - at runtime the page reads projects
+ * from the SQLite database (see lib/db.ts), which is populated from this
+ * array the first time the app starts with an empty database.
+ *
+ * Replace each entry's title, description, whyBuilt, techStack, and URLs with
+ * a real repository, then run `npm run db:reset` to re-seed. The shape must
+ * stay the same so components/GithubRepoCard.tsx and lib/db.ts keep working.
  */
 export type GithubProject = {
   slug: string;
@@ -14,7 +18,7 @@ export type GithubProject = {
   cloneCommand: string;
 };
 
-export const githubProjects: GithubProject[] = [
+export const githubProjectSeed: GithubProject[] = [
   {
     slug: "project-one",
     title: "Placeholder Project One",

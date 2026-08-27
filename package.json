@@ -2,23 +2,27 @@
   "name": "matej-vida-portfolio",
   "version": "1.0.0",
   "private": true,
-  "description": "Personal one-page portfolio site for Matej Vida, built with Next.js.",
+  "description": "Personal portfolio site for Matej Vida (CV, GitHub projects, and blog), built with Next.js.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "db:reset": "node -e \"require('node:fs').rmSync('db',{recursive:true,force:true});console.log('Database removed - it will be re-seeded from data/*.ts on next start.')\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.121.0",
+    "better-sqlite3": "^11.10.0",
     "framer-motion": "^11.5.4",
     "lucide-react": "^0.445.0",
     "next": "14.2.35",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^20.14.15",
     "@types/react": "^18.3.5",
     "@types/react-dom": "^18.3.0",

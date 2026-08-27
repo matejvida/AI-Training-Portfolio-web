@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 const tabs = [
   { href: "/", label: "CV" },
   { href: "/projects", label: "GitHub" },
+  { href: "/blog", label: "Blog" },
 ] as const;
 
 /**

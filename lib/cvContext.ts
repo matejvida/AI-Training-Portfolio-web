@@ -2,14 +2,20 @@ import { profile } from "@/data/profile";
 import { certifications, education, experience } from "@/data/experience";
 import { projects } from "@/data/projects";
 import { deliverables, skillGroups } from "@/data/skills";
-import { githubProjects } from "@/data/githubProjects";
+import { getGithubProjects } from "@/lib/db";
 
 /**
- * Builds the system prompt for the chat widget from the same typed data
- * that renders the page, so the assistant's answers stay in sync with the
- * site content by construction rather than needing a second copy of the CV.
+ * Builds the system prompt for the chat widget from the same content the site
+ * renders - static CV data from `data/*.ts` plus the GitHub projects read live
+ * from the database - so the assistant's answers stay in sync by construction
+ * rather than needing a second copy of the CV.
+ *
+ * Blog posts are deliberately excluded: the blog is personal writing, and the
+ * assistant is scoped to professional background questions.
  */
 export function buildCvSystemPrompt(): string {
+  const githubProjects = getGithubProjects();
+
   const experienceText = experience
     .map((e) => `- ${e.role} at ${e.company}, ${e.location} (${e.period}): ${e.description.join(" ")}`)
     .join("\n");

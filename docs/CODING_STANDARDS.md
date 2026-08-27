@@ -17,9 +17,17 @@ Conventions for this repository. Keep changes consistent with these rules so the
 ## React / Next.js
 
 - This project uses the **App Router** (`app/`). Server Components are the default; add `"use client"` only when a component needs hooks, browser APIs, or event handlers (see `components/Sidebar.tsx` or any section with animation for examples).
-- Page content (copy, links, dates) belongs in `data/*.ts`, not hardcoded inside components. Components should read from `data/` and render it.
+- Page content (copy, links, dates) belongs in `data/*.ts`, not hardcoded inside components. Components should read from `data/` (or from `lib/db.ts`) and render it.
 - One section of the CV page = one component under `components/sections/`. Each section owns its `id` (used for anchor navigation) matching the ids declared in `lib/sections.ts`.
-- The site has exactly two top-level routes (`app/page.tsx` and `app/projects/page.tsx`), switched via `components/TopNav.tsx`. Don't add a third page or an alternate way to navigate between them without being asked.
+- The site has exactly three top-level routes (`app/page.tsx`, `app/projects/page.tsx`, `app/blog/page.tsx`), switched via `components/TopNav.tsx`. Don't add a fourth page or an alternate way to navigate between them without being asked.
+- In-page section navigation is `components/SectionSidebar.tsx`. A new page that needs a section rail should wrap that component (like `Sidebar.tsx` and `BlogSidebar.tsx` do), not reimplement the bar/dropdown/rail markup.
+
+## Data access
+
+- All database reads go through `lib/db.ts`. Pages call the exported query functions; nothing else opens a connection or writes SQL.
+- `lib/db.ts` is `server-only`. Never import it - directly or transitively - from a `"use client"` component. Pass the loaded data down as props instead (see `app/blog/page.tsx` handing posts to `BlogSidebar`).
+- Any page that reads the database must set `export const dynamic = "force-dynamic"`, otherwise Next.js prerenders it at build time and later database edits never appear.
+- Row shapes are `snake_case` in SQL and mapped to `camelCase` domain types inside `lib/db.ts`. Keep that mapping in the query functions so the rest of the app only sees the domain types.
 
 ## Styling
 

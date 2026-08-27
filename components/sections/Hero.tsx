@@ -54,7 +54,10 @@ export function Hero() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.4 }}
-        className="mt-8 flex flex-wrap gap-3"
+        // The right gutter on mobile keeps the badges out of the horizontal
+        // band occupied by the fixed chat button, so they never sit underneath
+        // it at any scroll position.
+        className="mt-8 flex flex-wrap gap-3 pr-20 sm:pr-0"
       >
         <Badge>{profile.availability.commitment}</Badge>
         <Badge>{profile.availability.workStyle}</Badge>

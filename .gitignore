@@ -9,6 +9,9 @@ build/
 # private source material (CV/LinkedIn exports contain personal data)
 private/
 
+# generated SQLite database - re-seeded from data/*.ts on first run
+db/
+
 # env
 .env
 .env.local

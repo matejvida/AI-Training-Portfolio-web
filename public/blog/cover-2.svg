@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="architecture">
+  <defs>
+    <linearGradient id="gcover-2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#05070d"/>
+    </linearGradient>
+    <pattern id="pcover-2" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="#05070d"/>
+  <rect width="800" height="450" fill="url(#gcover-2)"/>
+  <rect width="800" height="450" fill="url(#pcover-2)"/>
+  <circle cx="640" cy="110" r="150" fill="#0f766e" opacity="0.18"/>
+  <text x="56" y="250" font-family="ui-monospace,monospace" font-size="88" font-weight="600" fill="rgba(255,255,255,0.92)">02</text>
+  <text x="60" y="300" font-family="ui-monospace,monospace" font-size="22" fill="rgba(255,255,255,0.55)">architecture</text>
+</svg>
