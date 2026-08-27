@@ -13,7 +13,8 @@ A personal portfolio site for Matej Vida (Technical Project Manager / Engineerin
 - Framer Motion for scroll/entry animations
 - lucide-react for icons
 - `@anthropic-ai/sdk`, used only by the chat widget's API route to call the Anthropic API
-- `better-sqlite3` for the content database (blog posts + GitHub projects), accessed only through `lib/db.ts`
+- `better-sqlite3` for the content database (blog posts + GitHub projects), accessed only through `lib/db.ts`. `PORTFOLIO_DB_PATH` overrides the file location; the test suite uses it for isolation.
+- `@playwright/test` for the end-to-end suite in `tests/e2e` - the only tests in the repo
 - Node's built-in `crypto` (scrypt) for the admin password and sessions - no auth library, no third-party identity provider
 - External services are optional: the Anthropic API (chat widget only) and the GitHub API (the admin's repo import only). The public pages work without either.
 
@@ -94,13 +95,21 @@ Full detail in `docs/CODING_STANDARDS.md`. Key points:
 
 ## Testing changes
 
-There is no test suite (a small marketing/portfolio site doesn't warrant one). To verify a change:
+There is an end-to-end Playwright suite in `tests/e2e` (88 tests, ~2 minutes). **Run `npm test` after any non-trivial change** - it is the fastest way to know you haven't broken a page, and it has already caught real regressions.
 
-1. `npm run dev` and check the page in a browser at `http://localhost:3000`.
-2. `npm run build` to confirm the production build and type-checking still pass.
-3. For layout/animation changes, check both a desktop-width and mobile-width viewport, and check **all three pages** (`/`, `/projects`, `/blog`) - the section sidebars become a top bar with a hamburger menu below the `md` breakpoint, stacked under the global `TopNav`.
+1. `npm test` (add `npm run test:offline` if you have no network - four tests call the real GitHub API).
+2. `npm run lint` and `npm run build` for type errors and lint.
+3. `npm run dev` and look at the page for anything visual the suite can't judge (taste, spacing, colour).
 4. After changing anything under `TopNav`, `SectionSidebar`, `PageTransition`, or `Hero`'s top offsets, re-read the "Layout offset math" note above - it's easy to fix one file and leave the others' hardcoded offsets stale.
-5. When verifying a visual fix, **measure it** (e.g. compare `getBoundingClientRect()` of the two elements) rather than eyeballing a screenshot - scaled-down screenshots have twice hidden real overlaps and twice suggested false ones in this repo.
+
+### Writing tests
+
+- **`toBeVisible()` is not enough.** It passes on an element at `opacity: 0`, and this site animates opacity everywhere - a shipped bug once left every page permanently transparent while every `toBeVisible()` would have passed. Use `expectFullyVisible()` from `tests/e2e/helpers/visibility.ts`, which also checks effective opacity through ancestors. Use `expectVisibleAfterScroll()` for anything animated in with `whileInView`, which only fires once the element enters the viewport.
+- **Assert against `data/*.ts`**, not hardcoded strings, so adding content extends the coverage instead of leaving it stale.
+- **Prefer roles and `aria-current` over CSS classes.** Active nav state is exposed via `aria-current` specifically so tests don't depend on Tailwind class names.
+- **The suite shares one database and one server process.** Config `projects` enforce three ordered stages - read-only `pages`, then `admin` (writes), then `security` (its rate-limit test locks the login for the rest of the run). Keep `testMatch` patterns anchored (`/[\\/]name\.spec\.ts$/`): an unanchored `projects.spec.ts` also matches `admin-projects.spec.ts`.
+- **Admin specs must clean up after themselves** - delete what they create and restore what they edit - so the counts other tests assert stay correct.
+- When verifying a visual fix by hand, **measure it** (compare `getBoundingClientRect()`) rather than eyeballing a screenshot - scaled-down screenshots have twice hidden real overlaps and twice suggested false ones in this repo.
 
 ## Things to avoid
 

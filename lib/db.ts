@@ -20,7 +20,14 @@ import { githubProjectSeed, type GithubProject } from "@/data/githubProjects";
  * file so the next request re-seeds it from `data/*.ts`.
  */
 
-const DB_PATH = path.join(process.cwd(), "db", "portfolio.db");
+/**
+ * `PORTFOLIO_DB_PATH` lets a run point at a different database file. The
+ * end-to-end tests use it so they can create and delete content freely
+ * without touching the database you develop and demo against.
+ */
+const DB_PATH = process.env.PORTFOLIO_DB_PATH
+  ? path.resolve(process.env.PORTFOLIO_DB_PATH)
+  : path.join(process.cwd(), "db", "portfolio.db");
 
 let db: Database.Database | null = null;
 

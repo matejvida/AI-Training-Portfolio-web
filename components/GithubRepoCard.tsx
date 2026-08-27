@@ -25,7 +25,10 @@ export function GithubRepoCard({ project, index }: { project: GithubProject; ind
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.5, delay: (index % 2) * 0.08 }}
-      className="glass-card flex flex-col rounded-xl p-6"
+      // min-w-0: as a grid item this defaults to min-width:auto and would
+      // stretch to fit the un-wrappable clone command, pushing the page wider
+      // than a phone viewport. See the note on the <code> element below.
+      className="glass-card flex min-w-0 flex-col rounded-xl p-6"
     >
       <div className="mb-2 flex items-start justify-between gap-3">
         <div className="flex items-center gap-2">
@@ -57,8 +60,12 @@ export function GithubRepoCard({ project, index }: { project: GithubProject; ind
         ))}
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-2 rounded-md border border-white/10 bg-black/30 px-3 py-2">
-        <code className="overflow-x-auto whitespace-nowrap text-xs text-slate-400">
+      <div className="mt-4 flex min-w-0 items-center justify-between gap-2 rounded-md border border-white/10 bg-black/30 px-3 py-2">
+        {/* min-w-0 is load-bearing at every level of this chain: flex and grid
+            items default to min-width:auto, so without it the un-wrappable
+            command stretches the row, the card, and ultimately the page, and
+            overflow-x-auto below never gets the chance to scroll. */}
+        <code className="min-w-0 overflow-x-auto whitespace-nowrap text-xs text-slate-400">
           {project.cloneCommand}
         </code>
         <button

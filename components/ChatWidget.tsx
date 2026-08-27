@@ -61,6 +61,8 @@ export function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.96 }}
             transition={{ duration: 0.2 }}
+            role="dialog"
+            aria-label={`Ask about ${profile.name}`}
             className="glass-card fixed bottom-24 right-4 z-50 flex h-[32rem] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-xl shadow-2xl sm:right-6"
           >
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">

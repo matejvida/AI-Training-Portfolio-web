@@ -9,6 +9,11 @@
     "start": "next start",
     "lint": "next lint",
     "format": "prettier --write .",
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "test:report": "playwright show-report",
+    "test:offline": "E2E_SKIP_NETWORK=1 playwright test",
     "db:reset": "node -e \"require('node:fs').rmSync('db',{recursive:true,force:true});console.log('Database removed - it will be re-seeded from data/*.ts on next start.')\""
   },
   "dependencies": {
@@ -22,6 +27,7 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.62.1",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^20.14.15",
     "@types/react": "^18.3.5",

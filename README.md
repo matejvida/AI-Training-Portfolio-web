@@ -40,14 +40,18 @@ The page hot-reloads as you edit files under `app/`, `components/`, or `data/`.
 
 ## Available scripts
 
-| Command            | Description                                               |
-| ------------------ | --------------------------------------------------------- |
-| `npm run dev`      | Start the local development server                        |
-| `npm run build`    | Create an optimized production build                      |
-| `npm run start`    | Serve the production build (run `build` first)            |
-| `npm run lint`     | Run ESLint over the project                               |
-| `npm run format`   | Format all files with Prettier                            |
-| `npm run db:reset` | Delete the local database so it re-seeds from `data/*.ts` |
+| Command                | Description                                               |
+| ---------------------- | --------------------------------------------------------- |
+| `npm run dev`          | Start the local development server                        |
+| `npm run build`        | Create an optimized production build                      |
+| `npm run start`        | Serve the production build (run `build` first)            |
+| `npm run lint`         | Run ESLint over the project                               |
+| `npm run format`       | Format all files with Prettier                            |
+| `npm run db:reset`     | Delete the local database so it re-seeds from `data/*.ts` |
+| `npm test`             | Run the end-to-end test suite (Playwright)                |
+| `npm run test:ui`      | Run the suite in Playwright's interactive UI mode         |
+| `npm run test:offline` | Run the suite, skipping tests that call the GitHub API    |
+| `npm run test:report`  | Open the HTML report from the last run                    |
 
 ## Project structure
 
@@ -79,6 +83,8 @@ lib/
   sections.ts          CV section ids/labels
   useActiveSection.ts  Scroll-spy hook powering the sidebars
   cvContext.ts         Builds the chat assistant's system prompt
+tests/e2e/             Playwright end-to-end suite
+  helpers/             Animation-aware visibility assertions and admin helpers
 db/                    Generated SQLite database (gitignored, created on first run)
 public/blog/           Blog cover images
 docs/                  Additional documentation (coding standards)
@@ -191,6 +197,43 @@ This is a standard Next.js app and can be deployed to any platform that supports
 - Set `ANTHROPIC_API_KEY` if you want the chat widget to work in production, and `ADMIN_PASSWORD` to unlock `/admin`. `GITHUB_TOKEN` is optional (it only raises the GitHub API rate limit).
 - Serve over HTTPS. The admin session cookie is only marked `secure` when `NODE_ENV=production`, and sending it over plain HTTP would expose it.
 - Give the app a **persistent writable disk** for the SQLite database, or switch `lib/db.ts` to a hosted database - see [Deploying with the database](#deploying-with-the-database) above.
+
+## Testing
+
+The site is covered by an end-to-end [Playwright](https://playwright.dev/) suite (88 tests, ~2 minutes):
+
+```bash
+npm test                # run everything
+npm run test:ui         # interactive runner, good for debugging a failure
+npm run test:offline    # skip the tests that call the real GitHub API
+npm run test:report     # open the HTML report from the last run
+```
+
+The first run downloads a browser (`npx playwright install chromium`) if you don't have one.
+
+### What it covers
+
+- **Every page** (`/`, `/projects`, `/blog`, `/admin`) - each section, and every job, school, certification, project, skill and blog post asserted against the same `data/*.ts` the site renders from, so adding content extends the coverage rather than leaving a gap.
+- **Navigation** - every ordered pair of pages, the sidebar admin link, browser back/forward, rapid clicking, and re-clicking the current page.
+- **Animations** - that content is actually _opaque_ once animations settle, not merely present (see below).
+- **The admin area** - login, logout, session hardening, password change, blog and project create/edit/delete verified through to the public pages, GitHub import, and input validation.
+- **Security** - that admin server actions refuse an unauthenticated caller and leave data untouched, and that repeated failed logins are throttled.
+- **Responsive layout** - mobile and tablet widths, the collapsible menus, no horizontal scrolling, and that the floating chat button doesn't cover content.
+- **API routes** - `/api/chat` and `/api/contact` request validation and error handling.
+
+### How it stays isolated
+
+The suite runs its own production build on port 3100 with its own environment, so it never touches the database or password you develop with:
+
+- `PORTFOLIO_DB_PATH` points at a throwaway `db/e2e-test.db`, deleted before every run so content assertions start from known seed data.
+- `ADMIN_PASSWORD` is a fixed test value; explicitly-passed environment variables take precedence over `.env.local`.
+- `ANTHROPIC_API_KEY` is blanked, so the chat widget takes its deterministic "not configured" path and the suite never makes billed API calls.
+
+Tests share one database and one server process, so they run in a single worker, in three ordered stages: read-only page specs first, then the admin specs that write, then the security specs last (the rate-limit test deliberately locks the login for the rest of the run).
+
+### A note on "visible"
+
+Playwright's `toBeVisible()` only checks that an element is in the layout - **an element at `opacity: 0` passes it**. This site animates opacity everywhere, and has already shipped a bug where every page was left permanently transparent, which `toBeVisible()` would not have caught. `tests/e2e/helpers/visibility.ts` therefore provides `expectFullyVisible()`, which also asserts the element's effective opacity (its own, multiplied through its ancestors) reaches 1. Prefer it over `toBeVisible()` for anything that animates.
 
 ## Documentation for contributors and AI assistants
 

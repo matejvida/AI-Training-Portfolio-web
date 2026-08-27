@@ -27,6 +27,7 @@ export function TopNav() {
             <Link
               key={tab.href}
               href={tab.href}
+              aria-current={isActive ? "page" : undefined}
               className="relative rounded-full px-4 py-1.5 text-sm font-medium transition-colors"
             >
               {isActive && (

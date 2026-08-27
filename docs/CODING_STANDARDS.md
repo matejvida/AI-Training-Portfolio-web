@@ -4,7 +4,7 @@ Conventions for this repository. Keep changes consistent with these rules so the
 
 ## General
 
-- Keep it simple: this is a small, two-page portfolio site, not an application. Avoid adding state management libraries, extra routes, or backend services unless a section genuinely needs one.
+- Keep it simple: this is a small portfolio site (three public pages plus an admin area), not an application. Avoid adding state management libraries, extra routes, or backend services unless a section genuinely needs one.
 - Prefer editing an existing file over creating a new one. Only split a component out when it is reused or a single file grows unwieldy (roughly 150+ lines).
 - No dead code, no commented-out blocks, no TODOs left in committed code - open an issue or just do it.
 
@@ -48,13 +48,21 @@ Conventions for this repository. Keep changes consistent with these rules so the
 
 - Use [Framer Motion](https://www.framer.com/motion/) for animation, already a dependency.
 - Use `whileInView` (not `animate`) for content further down the page so it animates in as the user scrolls, and set `viewport={{ once: true }}` so it doesn't replay on every scroll up/down.
-- The crossfade between the CV and GitHub pages is handled once, in `components/PageTransition.tsx` (keyed on `usePathname()`). Don't add a second, competing page-transition mechanism.
+- The transition between pages is handled once, in `components/PageTransition.tsx` (keyed on `usePathname()`), and is **CSS-driven and enter-only on purpose** - Framer Motion `AnimatePresence` exit animations leave App Router pages stuck at `opacity: 0`. Read the comment in that file before changing it, and don't add a second, competing page-transition mechanism.
 - Keep animations subtle (short durations, small offsets) - this is a professional portfolio, not a motion showcase.
 
 ## Comments
 
 - Write comments only to explain _why_, not _what_. Well-named variables and functions should make the "what" obvious.
 - A short file-level comment explaining the purpose of a `data/*.ts` file or a non-obvious API route is welcome; narrating component JSX line by line is not.
+
+## Tests
+
+- End-to-end tests live in `tests/e2e` and run with `npm test`. Run them after any non-trivial change.
+- Assert visibility with `expectFullyVisible()` / `expectVisibleAfterScroll()` from `tests/e2e/helpers/visibility.ts`, not `toBeVisible()` - the latter passes on an element at `opacity: 0`, which this site's animations make a real failure mode.
+- Select by role, label, or `aria-current`. Don't assert on Tailwind class names; if a piece of state isn't reachable semantically, add the ARIA attribute to the component (that is why the nav has `aria-current`) rather than reaching into `className`.
+- Drive assertions from `data/*.ts` so new content is covered automatically.
+- Tests share one database: anything that writes must clean up after itself, and new spec files must be added to the right `projects` stage in `playwright.config.ts`.
 
 ## Formatting and linting
 
@@ -63,6 +71,7 @@ Before committing, run:
 ```bash
 npm run lint
 npm run format
+npm test
 ```
 
-Both should pass with no errors.
+All three should pass with no errors.

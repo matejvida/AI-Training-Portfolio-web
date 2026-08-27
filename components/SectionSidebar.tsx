@@ -69,6 +69,7 @@ export function SectionSidebar({
                 <button
                   key={item.id}
                   onClick={() => handleNavigate(item.id)}
+                  aria-current={activeId === item.id ? "true" : undefined}
                   className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm ${
                     activeId === item.id ? "bg-accent-500/10 text-accent-400" : "text-slate-300"
                   }`}
@@ -98,6 +99,7 @@ export function SectionSidebar({
                 <button
                   key={item.id}
                   onClick={() => handleNavigate(item.id)}
+                  aria-current={isActive ? "true" : undefined}
                   className="group relative flex items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm transition-colors"
                 >
                   {isActive && (

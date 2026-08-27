@@ -10,7 +10,14 @@ build/
 private/
 
 # generated SQLite database - re-seeded from data/*.ts on first run
+# (also covers db/e2e-test.db, the throwaway database the tests use)
 db/
+
+# playwright output
+test-results/
+playwright-report/
+blob-report/
+.playwright/
 
 # env
 .env
