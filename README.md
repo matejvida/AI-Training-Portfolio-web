@@ -70,6 +70,7 @@ components/
   PageTransition.tsx   Enter animation between pages
   SectionSidebar.tsx   Shared in-page section nav (used by all three pages)
   Sidebar.tsx          The CV page's section menu (wraps SectionSidebar)
+  SidebarFooter.tsx    Contact/admin links pinned to the bottom of every rail
   ProjectsSidebar.tsx  The GitHub page's repository menu (wraps SectionSidebar)
   BlogSidebar.tsx      The blog's post menu (wraps SectionSidebar)
   GithubRepoCard.tsx   One repo card on the GitHub projects page
@@ -218,7 +219,7 @@ The first run downloads a browser (`npx playwright install chromium`) if you don
 ### What it covers
 
 - **Every page** (`/`, `/projects`, `/blog`, `/admin`) - each section, and every job, school, certification, project, skill and blog post asserted against the same `data/*.ts` the site renders from, so adding content extends the coverage rather than leaving a gap.
-- **The section sidebars** - on all three public pages: that they list every entry, scroll the right thing into view, mark the current one, stay fixed while the page scrolls, and scroll internally when they have more entries than fit.
+- **The section sidebars** - on all three public pages: that they list every entry, scroll the right thing into view, mark the current one, stay fixed while the page scrolls **and after navigating between pages**, pin their footer to the bottom, and scroll internally only when they have more entries than fit.
 - **Navigation** - every ordered pair of pages, the sidebar admin link, browser back/forward, rapid clicking, re-clicking the current page, and that the top nav is hidden on `/admin` where the return link takes its place.
 - **Animations** - that content is actually _opaque_ once animations settle, not merely present (see below).
 - **The admin area** - login, logout, session hardening, password change, blog and project create/edit/delete verified through to the public pages, GitHub import, and input validation.

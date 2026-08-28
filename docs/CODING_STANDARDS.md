@@ -21,7 +21,7 @@ Conventions for this repository. Keep changes consistent with these rules so the
 - One section of the CV page = one component under `components/sections/`. Each section owns its `id` (used for anchor navigation) matching the ids declared in `lib/sections.ts`.
 - The site has exactly three public routes (`app/page.tsx`, `app/projects/page.tsx`, `app/blog/page.tsx`), switched via `components/TopNav.tsx`, plus the unlisted `app/admin`. Don't add a fourth public page or an alternate way to navigate between them without being asked.
 - `TopNav` is hidden on `/admin` on purpose - the admin area is a private tool, and carries its own "back to the main page" links instead. If you add another admin screen, give it one too.
-- In-page section navigation is `components/SectionSidebar.tsx`, used by all three public pages. A new page that needs a section rail should wrap that component (like `Sidebar.tsx`, `ProjectsSidebar.tsx`, and `BlogSidebar.tsx` do), not reimplement the bar/dropdown/rail markup. The rail is `fixed` and scrolls its item list internally - keep the `min-h-0` on the `<nav>` if you touch it, or the rail will grow past the viewport instead of scrolling.
+- In-page section navigation is `components/SectionSidebar.tsx`, used by all three public pages. A new page that needs a section rail should wrap that component (like `Sidebar.tsx`, `ProjectsSidebar.tsx`, and `BlogSidebar.tsx` do), not reimplement the bar/dropdown/rail markup. The rail is `fixed` and scrolls its item list internally - keep the `min-h-0` on the `<nav>` if you touch it, or the rail will grow past the viewport instead of scrolling. Never put a `transform`, `filter`, or `perspective` on one of its ancestors: that creates a containing block and turns `fixed` into `absolute`, so the rail scrolls away with the page.
 
 ## Data access
 
@@ -49,7 +49,7 @@ Conventions for this repository. Keep changes consistent with these rules so the
 
 - Use [Framer Motion](https://www.framer.com/motion/) for animation, already a dependency.
 - Use `whileInView` (not `animate`) for content further down the page so it animates in as the user scrolls, and set `viewport={{ once: true }}` so it doesn't replay on every scroll up/down.
-- The transition between pages is handled once, in `components/PageTransition.tsx` (keyed on `usePathname()`), and is **CSS-driven and enter-only on purpose** - Framer Motion `AnimatePresence` exit animations leave App Router pages stuck at `opacity: 0`. Read the comment in that file before changing it, and don't add a second, competing page-transition mechanism.
+- The transition between pages is handled once, in `components/PageTransition.tsx` (keyed on `usePathname()`), and is **CSS-driven, enter-only, and opacity-only on purpose** - Framer Motion `AnimatePresence` exit animations leave App Router pages stuck at `opacity: 0`. Read the comment in that file before changing it, and don't add a second, competing page-transition mechanism.
 - Keep animations subtle (short durations, small offsets) - this is a professional portfolio, not a motion showcase.
 
 ## Comments

@@ -2,6 +2,7 @@
 
 import { FileText } from "lucide-react";
 import { SectionSidebar, type SidebarItem } from "@/components/SectionSidebar";
+import { SidebarFooter } from "@/components/SidebarFooter";
 
 /**
  * The blog's post navigation. Takes the already-loaded posts from the server
@@ -19,6 +20,7 @@ export function BlogSidebar({ posts }: { posts: { slug: string; title: string }[
       title="Blog"
       subtitle={`${posts.length} ${posts.length === 1 ? "post" : "posts"}`}
       items={items}
+      footer={<SidebarFooter />}
     />
   );
 }

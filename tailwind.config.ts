@@ -33,9 +33,15 @@ const config: Config = {
           "0%": { opacity: "0", transform: "translateY(12px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
+        // Opacity only - deliberately no `transform`. The page wrapper is an
+        // ancestor of each page's `position: fixed` sidebar, and *any*
+        // non-`none` transform on an ancestor (even the identity matrix that
+        // `translateY(0)` leaves behind under `fill-mode: both`) makes fixed
+        // elements resolve against that ancestor instead of the viewport - so
+        // the sidebar would scroll away with the content after navigating.
         pageIn: {
-          "0%": { opacity: "0", transform: "translateY(10px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
+          "0%": { opacity: "0" },
+          "100%": { opacity: "1" },
         },
         blob: {
           "0%, 100%": { transform: "translate(0, 0) scale(1)" },

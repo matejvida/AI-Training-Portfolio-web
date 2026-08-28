@@ -8,9 +8,9 @@ import { expectFullyVisible } from "./helpers/visibility";
  */
 
 const PAGES = [
-  { name: "CV", path: "/" },
-  { name: "GitHub projects", path: "/projects" },
-  { name: "Blog", path: "/blog" },
+  { name: "CV", path: "/", navLabel: "CV" },
+  { name: "GitHub projects", path: "/projects", navLabel: "GitHub" },
+  { name: "Blog", path: "/blog", navLabel: "Blog" },
 ] as const;
 
 function rail(page: Page) {
@@ -24,7 +24,7 @@ test.describe("Section sidebar", () => {
       await expectFullyVisible(rail(page), `${target.name} sidebar`);
     });
 
-    test(`${target.name}: does not scroll with the page content`, async ({ page }) => {
+    test(`${target.name}: does not scroll with the page content (direct load)`, async ({ page }) => {
       await page.goto(target.path);
       const before = await rail(page).boundingBox();
 
@@ -37,6 +37,81 @@ test.describe("Section sidebar", () => {
 
       // Still on screen at the bottom of a long page.
       await expectFullyVisible(rail(page), `${target.name} sidebar after scrolling`);
+    });
+
+    /**
+     * Regression guard, and the case a direct load cannot catch.
+     *
+     * The page-transition wrapper used to animate `transform`, and *any*
+     * non-`none` transform on an ancestor - including the identity matrix that
+     * `translateY(0)` leaves behind - makes a `position: fixed` child resolve
+     * against that ancestor instead of the viewport. The class is only applied
+     * after a client-side navigation, so the sidebar was fixed on a direct load
+     * and scrolled away with the content once you navigated.
+     */
+    test(`${target.name}: stays fixed after navigating to it`, async ({ page }) => {
+      // Start somewhere else, then navigate with the top nav.
+      const start = target.path === "/" ? "/blog" : "/";
+      await page.goto(start);
+      await page.getByRole("banner").getByRole("link", { name: target.navLabel, exact: true }).click();
+      await expect(page).toHaveURL(target.path);
+      await page.waitForTimeout(600);
+
+      const before = await rail(page).boundingBox();
+
+      await page.evaluate(() => window.scrollTo(0, 1500));
+      await page.waitForTimeout(400);
+
+      const after = await rail(page).boundingBox();
+      expect(
+        after!.y,
+        `${target.name}: sidebar must not scroll away after client-side navigation`,
+      ).toBeCloseTo(before!.y, 0);
+
+      // No ancestor may create a containing block for the fixed rail.
+      const transformedAncestor = await rail(page).evaluate((el) => {
+        let node = el.parentElement;
+        while (node && node !== document.documentElement) {
+          const cs = getComputedStyle(node);
+          if (cs.transform !== "none" || cs.filter !== "none" || cs.perspective !== "none") {
+            return `${node.tagName.toLowerCase()}.${node.className} (transform: ${cs.transform})`;
+          }
+          node = node.parentElement;
+        }
+        return null;
+      });
+      expect(
+        transformedAncestor,
+        `${target.name}: an ancestor with a transform/filter breaks position:fixed`,
+      ).toBeNull();
+
+      await expectFullyVisible(rail(page), `${target.name} sidebar after navigating and scrolling`);
+    });
+
+    test(`${target.name}: pins the contact footer to the bottom of the rail`, async ({ page }) => {
+      await page.goto(target.path);
+      const sidebar = rail(page);
+
+      // The same footer on every page, so email, LinkedIn and the admin area
+      // are reachable from anywhere on the site.
+      await expect(sidebar.getByRole("link", { name: "Email" })).toBeVisible();
+      await expect(sidebar.getByRole("link", { name: "LinkedIn" })).toBeVisible();
+      await expect(sidebar.getByRole("link", { name: "Admin" })).toBeVisible();
+
+      const railBox = (await sidebar.boundingBox())!;
+      const footerBox = (await sidebar.getByRole("link", { name: "Admin" }).boundingBox())!;
+
+      // Sitting in the bottom portion of the rail, near its lower edge.
+      const gapFromBottom = railBox.y + railBox.height - (footerBox.y + footerBox.height);
+      expect(gapFromBottom, `${target.name}: footer should hug the bottom of the rail`).toBeLessThan(60);
+      expect(gapFromBottom).toBeGreaterThanOrEqual(0);
+
+      // And the rail's bottom is the bottom of the viewport.
+      const viewportHeight = page.viewportSize()!.height;
+      expect(railBox.y + railBox.height, `${target.name}: rail should reach the viewport bottom`).toBeCloseTo(
+        viewportHeight,
+        0,
+      );
     });
 
     test(`${target.name}: is fixed, and content is not hidden underneath it`, async ({ page }) => {

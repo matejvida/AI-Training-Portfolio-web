@@ -2,6 +2,7 @@
 
 import { Github } from "lucide-react";
 import { SectionSidebar, type SidebarItem } from "@/components/SectionSidebar";
+import { SidebarFooter } from "@/components/SidebarFooter";
 
 /**
  * The GitHub projects page's repository navigation. Takes the already-loaded
@@ -20,6 +21,7 @@ export function ProjectsSidebar({ projects }: { projects: { slug: string; title:
       title="Projects"
       subtitle={`${projects.length} ${projects.length === 1 ? "repository" : "repositories"}`}
       items={items}
+      footer={<SidebarFooter />}
     />
   );
 }
