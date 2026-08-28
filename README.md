@@ -3,7 +3,7 @@
 A portfolio site built with [Next.js](https://nextjs.org/), TypeScript, and Tailwind CSS. It has three pages, switched via an animated top nav:
 
 - **CV** (`/`) - a one-page resume with a fixed left-hand section menu, presenting background, career history, notable projects, skills, and a contact form.
-- **GitHub** (`/projects`) - a grid of GitHub repositories with descriptions, the reasoning behind each one, and clone instructions.
+- **GitHub** (`/projects`) - GitHub repositories with descriptions, the reasoning behind each one, and clone instructions, navigable from a left-hand sidebar.
 - **Blog** (`/blog`) - blog posts with cover images, each navigable from a left-hand sidebar in the same way as the CV page.
 
 Blog posts and GitHub projects are stored in a SQLite database and read on each request (see [Content database](#content-database)), and managed through a password-protected [admin area](#admin-area) at `/admin`. A floating AI chat widget (bottom-right, on every page) answers visitor questions grounded in the CV, GitHub project, and blog data.
@@ -66,10 +66,11 @@ app/                  Next.js App Router: pages, layout, global styles, API rout
 components/
   sections/            One section component per CV section (About, Career, ...)
   ui/                  Small, reusable presentational components
-  TopNav.tsx           Top bar for switching between the three pages
-  PageTransition.tsx   Crossfade animation between pages
-  SectionSidebar.tsx   Shared in-page section nav (used by the CV and blog)
+  TopNav.tsx           Top bar for the three public pages (hidden on /admin)
+  PageTransition.tsx   Enter animation between pages
+  SectionSidebar.tsx   Shared in-page section nav (used by all three pages)
   Sidebar.tsx          The CV page's section menu (wraps SectionSidebar)
+  ProjectsSidebar.tsx  The GitHub page's repository menu (wraps SectionSidebar)
   BlogSidebar.tsx      The blog's post menu (wraps SectionSidebar)
   GithubRepoCard.tsx   One repo card on the GitHub projects page
   BlogPostCard.tsx     One post on the blog
@@ -122,6 +123,8 @@ Blog posts and GitHub projects are stored in a [SQLite](https://www.sqlite.org/)
 
 `/admin` is a password-protected page for managing blog posts and GitHub projects without editing files. It is marked `noindex`, and is reachable from the shield icon in the CV page's sidebar footer (next to the LinkedIn icon).
 
+The site's top navigation is hidden here - the admin area is a private tool, not a fourth page of the site. Both the sign-in screen and the dashboard carry their own link back to the main page instead.
+
 > **Before going live:** that sidebar link makes the admin area publicly discoverable, so the password becomes the only thing protecting it. It was added for demoing - remove it from `components/Sidebar.tsx` if you'd rather keep the admin area unadvertised, and replace the demo password (see below).
 
 ### First-time setup
@@ -158,6 +161,7 @@ Changes are written straight to the database, so they appear on `/blog` and `/pr
 - The session cookie holds a random 32-byte token; the database stores only its SHA-256, so a leaked database cannot be used to forge a session. The cookie is `httpOnly` and `sameSite=lax` (and `secure` in production), and expires after 8 hours.
 - Failed logins are throttled (8 attempts per 15 minutes, per server process).
 - **Every** admin action re-checks the session on the server. Hiding a button in the UI is not access control, so the check lives in the server actions, not the components.
+- **There is no back door into the interface.** The page checks the session before it loads any content, so a direct URL, a prefetched RSC payload, a fabricated cookie, and a replayed cookie from a signed-out session all get the login form and nothing else. Signing out deletes the session server-side, so a copied token stops working immediately. Each of these is covered by `tests/e2e/security.spec.ts`.
 
 If you deploy this publicly, use a long unique password and serve the site over HTTPS - the session cookie is only marked `secure` when `NODE_ENV=production`.
 
@@ -214,10 +218,11 @@ The first run downloads a browser (`npx playwright install chromium`) if you don
 ### What it covers
 
 - **Every page** (`/`, `/projects`, `/blog`, `/admin`) - each section, and every job, school, certification, project, skill and blog post asserted against the same `data/*.ts` the site renders from, so adding content extends the coverage rather than leaving a gap.
-- **Navigation** - every ordered pair of pages, the sidebar admin link, browser back/forward, rapid clicking, and re-clicking the current page.
+- **The section sidebars** - on all three public pages: that they list every entry, scroll the right thing into view, mark the current one, stay fixed while the page scrolls, and scroll internally when they have more entries than fit.
+- **Navigation** - every ordered pair of pages, the sidebar admin link, browser back/forward, rapid clicking, re-clicking the current page, and that the top nav is hidden on `/admin` where the return link takes its place.
 - **Animations** - that content is actually _opaque_ once animations settle, not merely present (see below).
 - **The admin area** - login, logout, session hardening, password change, blog and project create/edit/delete verified through to the public pages, GitHub import, and input validation.
-- **Security** - that admin server actions refuse an unauthenticated caller and leave data untouched, and that repeated failed logins are throttled.
+- **Security** - that the admin interface cannot be reached without a session by any route (direct URL, prefetched RSC payload, fabricated cookie, replayed post-logout cookie), that admin server actions refuse an unauthenticated caller and leave data untouched, and that repeated failed logins are throttled.
 - **Responsive layout** - mobile and tablet widths, the collapsible menus, no horizontal scrolling, and that the floating chat button doesn't cover content.
 - **API routes** - `/api/chat` and `/api/contact` request validation and error handling.
 

@@ -22,15 +22,16 @@ A personal portfolio site for Matej Vida (Technical Project Manager / Engineerin
 
 - `data/*.ts` - **all page content**. If asked to update copy, dates, projects, skills, or contact info, edit here, not inside components. Note the split described under "Content database" below: `githubProjects.ts` and `blogPosts.ts` are _seed_ data, not what the pages read at runtime.
 - `app/page.tsx` - the CV page (`/`). Renders `Sidebar` + the CV section components.
-- `app/projects/page.tsx` - the GitHub projects page (`/projects`). Reads from the database and renders `GithubRepoCard` per project.
+- `app/projects/page.tsx` - the GitHub projects page (`/projects`). Reads from the database and renders `ProjectsSidebar` + a `GithubRepoCard` per project.
 - `app/blog/page.tsx` - the blog (`/blog`). Reads from the database and renders `BlogSidebar` + a `BlogPostCard` per post.
-- `components/TopNav.tsx` - the site-wide top bar with the three page tabs (CV / GitHub / Blog). Lives in `app/layout.tsx`, so it renders on every page.
-- `components/SectionSidebar.tsx` - **the shared in-page section nav**, used by both the CV page (via `Sidebar.tsx`) and the blog (via `BlogSidebar.tsx`). It owns the mobile bar, the dropdown, the desktop rail, and the active-section highlight. Change it here rather than duplicating the markup for a third caller.
-- `components/PageTransition.tsx` - wraps `{children}` in `app/layout.tsx`; keys a Framer Motion `AnimatePresence` on `usePathname()` to crossfade between the three pages. This is _page_-level transition, distinct from the `whileInView` scroll animations used inside sections.
+- `components/TopNav.tsx` - the top bar with the three public page tabs (CV / GitHub / Blog). Lives in `app/layout.tsx`, but **returns `null` on `/admin`** - the admin area is a private tool, not part of the public site's navigation, and has its own "back to the main page" links instead.
+- `components/SectionSidebar.tsx` - **the shared in-page section nav**, used by all three public pages: the CV (`Sidebar.tsx`), GitHub projects (`ProjectsSidebar.tsx`), and the blog (`BlogSidebar.tsx`). It owns the mobile bar, the dropdown, the desktop rail, and the active-section highlight. Change it here rather than duplicating the markup for a fourth caller.
+  - The desktop rail is `fixed`, so it never scrolls with the page. Only the item list scrolls: the header and footer are `shrink-0` and the `<nav>` is `min-h-0 flex-1 overflow-y-auto`. **`min-h-0` is load-bearing** - without it the flex child refuses to shrink and the rail grows past the viewport instead of scrolling.
+- `components/PageTransition.tsx` - wraps `{children}` in `app/layout.tsx`; keys a **CSS** enter animation on `usePathname()`. Deliberately CSS-only and enter-only - Framer Motion `AnimatePresence` exit animations leave App Router pages stuck at `opacity: 0`. Read the comment in that file before changing it.
 - `components/sections/*.tsx` - one file per CV section, each rendering an `id` matching `lib/sections.ts`.
-- `components/Sidebar.tsx` / `components/BlogSidebar.tsx` - thin wrappers that feed items into `SectionSidebar`. Section ids come from `lib/sections.ts` for the CV and from post slugs for the blog.
+- `components/Sidebar.tsx` / `components/ProjectsSidebar.tsx` / `components/BlogSidebar.tsx` - thin wrappers that feed items into `SectionSidebar`. Section ids come from `lib/sections.ts` for the CV, and from slugs for projects and posts.
 - `lib/useActiveSection.ts` - the IntersectionObserver scroll-spy behind `SectionSidebar`. Generic over the id type; keyed on the joined ids so callers can pass a freshly-built array each render.
-- `components/GithubRepoCard.tsx` - one repo card (title, description, why-built, tech tags, copyable clone command) on the GitHub projects page.
+- `components/GithubRepoCard.tsx` - one repo card (title, description, why-built, tech tags, copyable clone command). Its `id` is the project slug, which is what `ProjectsSidebar` scrolls to.
 - `components/BlogPostCard.tsx` - one blog post (cover image via `next/image`, date, reading time, title, description, body, tags). Its `id` is the post slug, which is what `BlogSidebar` scrolls to.
 - `app/api/contact/route.ts` - contact form handler. Currently validates and logs only; see README "Wiring up the contact form" before assuming it sends real email.
 - `components/ChatWidget.tsx` - the floating bottom-right chat button and panel, rendered globally in `app/layout.tsx` (visible on every page). Client component; keeps its own message state and calls `app/api/chat/route.ts`.
@@ -56,7 +57,8 @@ Blog posts and GitHub projects are **not** rendered straight from `data/*.ts` - 
 - `lib/auth.ts` owns passwords and sessions. Passwords are stored as **scrypt hashes** with a random salt and compared with `timingSafeEqual`. Never store, log, or return a plaintext password, and never swap the KDF for a plain hash like SHA-256.
 - The session cookie holds a random token; the database stores only its SHA-256 (`admin_sessions.token_hash`). Keep it that way - storing raw tokens would let a database leak forge sessions. The cookie must stay `httpOnly`, `sameSite: "lax"`, and `secure` in production.
 - **Every server action in `app/admin/actions.ts` calls `requireAdmin()` first.** Server actions are network endpoints; a hidden button is not access control. If you add an action, add the check - and put it before anything reads or writes data.
-- `app/admin/page.tsx` checks `isAuthenticated()` _before_ loading any content, so an unauthenticated request never receives post or project data in the payload.
+- `app/admin/page.tsx` checks `isAuthenticated()` _before_ loading any content, so an unauthenticated request never receives post or project data in the payload. **There is no route that reveals the admin interface without a session** - a direct URL, a `<Link>` prefetch's RSC payload, a fabricated cookie, and a replayed post-logout cookie all render the login form and nothing else. `tests/e2e/security.spec.ts` covers each of those; keep it that way if you touch the gate.
+- Signing out deletes the session row, not just the cookie, so a copied token stops working immediately.
 - The password is seeded from `ADMIN_PASSWORD` only when no hash exists yet; after that the database wins, so a stale env var can't silently revert a changed password. If the env var is unset and no hash exists, the page stays **locked** - never make an unauthenticated "set initial password" screen, which would let the first visitor claim the admin account.
 - Login failures are throttled in-process (`lib/auth.ts`). It resets on restart and is per-process by design; move it to the database before running multiple instances.
 - Keep the `noindex` on the admin page.
@@ -66,14 +68,14 @@ Blog posts and GitHub projects are **not** rendered straight from `data/*.ts` - 
 
 ### Layout offset math (fragile - read before touching top spacing)
 
-`TopNav` is a fixed `h-12` (48px) bar rendered on every page. Everything below it has to account for that, and the CV page stacks a _second_ bar on mobile:
+`TopNav` is a fixed `h-12` (48px) bar rendered on the three public pages (not `/admin`). Everything below it has to account for that, and on mobile every public page stacks a _second_ bar - the sidebar's collapsed bar - on top of it:
 
 - Every page's top-level content needs at least `pt-12` (or equivalent) to clear `TopNav`.
 - `SectionSidebar`'s desktop `<aside>` starts at `top-12` (not `inset-y-0`), so it sits below `TopNav` instead of under it.
-- `SectionSidebar`'s mobile bar sits at `top-12` (below `TopNav`), and its dropdown at `top-[6.25rem]` (48px + the ~52px mobile bar height). Both the CV and the blog inherit this, so fixing it once fixes both.
-- `app/page.tsx` and `app/blog/page.tsx` use `pt-32` on mobile (clears both stacked bars) and `md:pt-12` on desktop (clears just `TopNav`). `app/projects/page.tsx` has no sidebar, so it only needs `pt-24`.
+- `SectionSidebar`'s mobile bar sits at `top-12` (below `TopNav`), and its dropdown at `top-[6.25rem]` (48px + the ~52px mobile bar height). All three public pages inherit this, so fixing it once fixes all of them.
+- All three public pages (`app/page.tsx`, `app/projects/page.tsx`, `app/blog/page.tsx`) have a sidebar, so all three use `pt-32 md:pt-12` and `md:pl-64`. `app/admin/page.tsx` has neither a `TopNav` nor a sidebar, so it just uses `pt-16`.
 - `Hero`'s `min-h-[calc(100vh-6.25rem)]` (mobile) / `md:min-h-[calc(100vh-3rem)]` (desktop) mirror the same offsets so the hero still fills the remaining viewport height.
-- `BlogPostCard` uses `scroll-mt-32 md:scroll-mt-20` so sidebar-triggered scrolling doesn't land posts underneath the fixed bars.
+- `BlogPostCard` and `GithubRepoCard` use `scroll-mt-32 md:scroll-mt-20` so sidebar-triggered scrolling doesn't land them underneath the fixed bars.
 
 If you resize `TopNav` or `SectionSidebar`'s mobile bar, update all of the above together - they're derived from each other's heights, not from a shared constant.
 

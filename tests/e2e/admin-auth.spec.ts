@@ -53,6 +53,26 @@ test.describe("Admin authentication", () => {
     await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
   });
 
+  test("the signed-out screen offers a way back to the site", async ({ page }) => {
+    await page.goto("/admin");
+
+    const back = page.getByRole("link", { name: /Return to the main page/ });
+    await expect(back).toBeVisible();
+    await expect(back).toHaveAttribute("href", "/");
+  });
+
+  test("the dashboard offers a way back to the site", async ({ page }) => {
+    await login(page);
+
+    // The global top nav is hidden here, so the dashboard needs its own link.
+    const back = page.getByRole("link", { name: "Main page" });
+    await expect(back).toBeVisible();
+    await expect(back).toHaveAttribute("href", "/");
+
+    await back.click();
+    await expect(page).toHaveURL("/");
+  });
+
   test("issues a hardened, non-readable session cookie", async ({ page, context }) => {
     await login(page);
 

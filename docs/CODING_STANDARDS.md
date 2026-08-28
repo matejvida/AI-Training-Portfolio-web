@@ -19,8 +19,9 @@ Conventions for this repository. Keep changes consistent with these rules so the
 - This project uses the **App Router** (`app/`). Server Components are the default; add `"use client"` only when a component needs hooks, browser APIs, or event handlers (see `components/Sidebar.tsx` or any section with animation for examples).
 - Page content (copy, links, dates) belongs in `data/*.ts`, not hardcoded inside components. Components should read from `data/` (or from `lib/db.ts`) and render it.
 - One section of the CV page = one component under `components/sections/`. Each section owns its `id` (used for anchor navigation) matching the ids declared in `lib/sections.ts`.
-- The site has exactly three top-level routes (`app/page.tsx`, `app/projects/page.tsx`, `app/blog/page.tsx`), switched via `components/TopNav.tsx`. Don't add a fourth page or an alternate way to navigate between them without being asked.
-- In-page section navigation is `components/SectionSidebar.tsx`. A new page that needs a section rail should wrap that component (like `Sidebar.tsx` and `BlogSidebar.tsx` do), not reimplement the bar/dropdown/rail markup.
+- The site has exactly three public routes (`app/page.tsx`, `app/projects/page.tsx`, `app/blog/page.tsx`), switched via `components/TopNav.tsx`, plus the unlisted `app/admin`. Don't add a fourth public page or an alternate way to navigate between them without being asked.
+- `TopNav` is hidden on `/admin` on purpose - the admin area is a private tool, and carries its own "back to the main page" links instead. If you add another admin screen, give it one too.
+- In-page section navigation is `components/SectionSidebar.tsx`, used by all three public pages. A new page that needs a section rail should wrap that component (like `Sidebar.tsx`, `ProjectsSidebar.tsx`, and `BlogSidebar.tsx` do), not reimplement the bar/dropdown/rail markup. The rail is `fixed` and scrolls its item list internally - keep the `min-h-0` on the `<nav>` if you touch it, or the rail will grow past the viewport instead of scrolling.
 
 ## Data access
 

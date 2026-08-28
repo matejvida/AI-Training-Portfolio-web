@@ -11,6 +11,69 @@ import { ADMIN_PASSWORD, login, openTab } from "./helpers/admin";
  * restart. Anything needing a working login must run before it.
  */
 
+test.describe("The admin area cannot be reached without a session", () => {
+  test("a direct URL serves the login form, not the interface", async ({ page }) => {
+    // No prior navigation, no cookie - exactly what typing /admin in the bar does.
+    const response = await page.goto("/admin");
+    expect(response!.status()).toBe(200);
+
+    await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Blog posts" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+  });
+
+  test("the server-rendered payload carries no admin content", async ({ request }) => {
+    const html = await (await request.get("/admin")).text();
+    expect(html.toLowerCase()).not.toContain("placeholder post");
+    expect(html.toLowerCase()).not.toContain("placeholder project");
+  });
+
+  /**
+   * Next prefetches `<Link>` targets, which fetches the route's RSC payload
+   * rather than its HTML. That is a separate response from the one above, so
+   * it gets its own check.
+   */
+  test("the RSC payload a prefetch would fetch carries no admin content", async ({ request }) => {
+    const payload = await (await request.get("/admin", { headers: { RSC: "1" } })).text();
+    expect(payload.toLowerCase()).not.toContain("placeholder post");
+    expect(payload.toLowerCase()).not.toContain("placeholder project");
+  });
+
+  test("a fabricated session cookie is rejected", async ({ context, page }) => {
+    await context.addCookies([
+      {
+        name: "admin_session",
+        value: "f".repeat(64),
+        domain: "127.0.0.1",
+        path: "/",
+      },
+    ]);
+
+    await page.goto("/admin");
+    await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Blog posts" })).toHaveCount(0);
+  });
+
+  test("a real session stops working once signed out", async ({ page, context }) => {
+    await login(page);
+    const cookie = (await context.cookies()).find((c) => c.name === "admin_session")!;
+
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+
+    // Replaying the old cookie must fail: signing out has to invalidate the
+    // session server-side, not just drop it from the browser.
+    await context.addCookies([cookie]);
+    await page.goto("/admin");
+
+    await expect(
+      page.getByRole("button", { name: "Sign in" }),
+      "a signed-out session token must not be reusable",
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Blog posts" })).toHaveCount(0);
+  });
+});
+
 test.describe("Admin authorization is enforced on the server", () => {
   /**
    * The important one. Server actions are network endpoints: a signed-out

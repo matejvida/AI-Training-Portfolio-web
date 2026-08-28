@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useFormState, useFormStatus } from "react-dom";
-import { FileText, FolderGit2, KeyRound, LogOut } from "lucide-react";
+import { ArrowLeft, FileText, FolderGit2, KeyRound, LogOut } from "lucide-react";
 import type { BlogPost } from "@/data/blogPosts";
 import type { GithubProject } from "@/data/githubProjects";
 import { BlogAdmin } from "./BlogAdmin";
@@ -93,15 +94,26 @@ export function AdminDashboard({ posts, projects }: { posts: BlogPost[]; project
           })}
         </nav>
 
-        <form action={logoutAction}>
-          <button
-            type="submit"
-            className="flex items-center gap-2 rounded-md border border-white/10 px-3 py-1.5 text-sm text-slate-400 transition-colors hover:border-red-400/40 hover:text-red-400"
+        <div className="flex items-center gap-2">
+          {/* The global top nav is hidden on /admin, so this is the way back. */}
+          <Link
+            href="/"
+            className="flex items-center gap-2 rounded-md border border-white/10 px-3 py-1.5 text-sm text-slate-400 transition-colors hover:border-accent-500/40 hover:text-accent-400"
           >
-            <LogOut size={15} />
-            Sign out
-          </button>
-        </form>
+            <ArrowLeft size={15} />
+            Main page
+          </Link>
+
+          <form action={logoutAction}>
+            <button
+              type="submit"
+              className="flex items-center gap-2 rounded-md border border-white/10 px-3 py-1.5 text-sm text-slate-400 transition-colors hover:border-red-400/40 hover:text-red-400"
+            >
+              <LogOut size={15} />
+              Sign out
+            </button>
+          </form>
+        </div>
       </div>
 
       {tab === "blog" && <BlogAdmin posts={posts} />}

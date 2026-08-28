@@ -11,12 +11,17 @@ const tabs = [
 ] as const;
 
 /**
- * Site-wide top bar for switching between the two top-level pages (the CV
- * one-pager and the GitHub projects page). Distinct from Sidebar.tsx, which
- * navigates between sections *within* the CV page.
+ * Top bar for switching between the three public pages. Distinct from
+ * SectionSidebar, which navigates between sections *within* a page.
+ *
+ * Hidden on `/admin`: the admin area is a private tool, not part of the public
+ * site's navigation. It has its own "back to the site" links instead - see
+ * `app/admin/LoginForm.tsx` and `app/admin/AdminDashboard.tsx`.
  */
 export function TopNav() {
   const pathname = usePathname();
+
+  if (pathname.startsWith("/admin")) return null;
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 flex h-12 items-center justify-center border-b border-white/5 bg-base-950/80 backdrop-blur">

@@ -17,9 +17,9 @@ export const experience: ExperienceEntry[] = [
     company: "GlobalLogic d.o.o.",
     location: "Zagreb, Croatia",
     description: [
-      "Lead delivery for enterprise clients (NBCUniversal, Vizio, WPP) across teams of up to 40 engineers and QAs spanning multiple time zones.",
-      "Own project planning, budget and risk tracking, and the day-to-day connection point between developers and client stakeholders.",
-      "Drive ramp-up/ramp-down staffing decisions and individual career development for engineers.",
+      "Lead delivery for enterprise clients - NBCUniversal, Vizio, WPP - across teams of up to 40 engineers and QAs spanning three continents.",
+      "Own the plan, the budget, and the risk register, and report progress daily both internally and to the client.",
+      "Ramp teams up and down against changing scope, and run career development for the engineers on them.",
     ],
   },
   {
@@ -28,9 +28,9 @@ export const experience: ExperienceEntry[] = [
     company: "Clover Studio Ltd.",
     location: "Zagreb, Croatia",
     description: [
-      "Set company-wide engineering standards: code conventions, git workflow, and project lifecycle process.",
-      "Represented the company with US-based clients on the West Coast to build long-term relationships.",
-      "Continued senior code review and Android/mobile consulting alongside management duties.",
+      "Set the company-wide engineering standards - code conventions, git workflow, and project lifecycle - that made delivery repeatable after the company had halved in size.",
+      "Owned the European portfolio, and travelled to the US West Coast to deepen the client relationships the business depended on.",
+      "Kept a hand in the work through senior code review and Android architecture consulting.",
     ],
   },
   {
@@ -39,8 +39,9 @@ export const experience: ExperienceEntry[] = [
     company: "Clover Studio Ltd.",
     location: "Zagreb, Croatia",
     description: [
-      "Managed client-facing delivery for long-running international accounts across mobile, web, and VR/AR projects.",
-      "Built and mentored teams of up to 8 engineers, QA, and designers from scoping through production and maintenance.",
+      "Ran client-facing delivery for long-running international accounts across mobile, web, and VR/AR - clients in Silicon Valley, Switzerland, and Japan.",
+      "Built and mentored teams of up to 8 engineers, QA, and design, from first scoping call through production and into maintenance.",
+      "Carried a development workload alongside the management one for several of these years - the reason estimates from my teams tended to hold.",
     ],
   },
   {
@@ -49,8 +50,8 @@ export const experience: ExperienceEntry[] = [
     company: "Clover Studio Ltd.",
     location: "Zagreb, Croatia",
     description: [
-      "Senior Android developer (Java, Kotlin), with earlier work in Java web, PHP, and JavaScript.",
-      "Owned architecture decisions and client specification work on early studio projects.",
+      "Senior Android developer (Java, Kotlin), after starting out in Java web, PHP, and JavaScript.",
+      "Owned architecture and wrote the specifications clients signed off on - which meant knowing what was buildable, and at what cost, before promising it.",
     ],
   },
 ];

@@ -133,4 +133,23 @@ test.describe("Top navigation", () => {
     await expect(page).toHaveURL("/admin");
     await expectFullyVisible(content(page), "admin page content");
   });
+
+  test("is hidden on the admin area, which has its own way back", async ({ page }) => {
+    await page.goto("/admin");
+
+    // The admin area is a private tool, not part of the public site's nav.
+    await expect(page.getByRole("banner")).toHaveCount(0);
+    for (const tab of PAGES) {
+      await expect(page.getByRole("link", { name: tab.name, exact: true })).toHaveCount(0);
+    }
+
+    // ...replaced by an explicit link back to the site.
+    const back = page.getByRole("link", { name: /Return to the main page/ });
+    await expectFullyVisible(back, "return-to-main-page link");
+    await expect(back).toHaveAttribute("href", "/");
+
+    await back.click();
+    await expect(page).toHaveURL("/");
+    await expectFullyVisible(content(page), "CV content after returning from admin");
+  });
 });

@@ -18,14 +18,14 @@ export default function AdminPage() {
   // importantly - never get the content loaded below it.
   if (!isAuthenticated()) {
     return (
-      <main className="w-full px-6 pb-24 pt-24">
+      <main className="w-full px-6 pb-24 pt-16">
         <LoginForm configured={isAdminConfigured()} />
       </main>
     );
   }
 
   return (
-    <main className="w-full px-6 pb-24 pt-24">
+    <main className="w-full px-6 pb-24 pt-16">
       <div className="mx-auto max-w-5xl">
         <h1 className="mb-8 text-2xl font-semibold text-slate-100">Admin</h1>
         <AdminDashboard posts={getBlogPosts()} projects={getGithubProjects()} />

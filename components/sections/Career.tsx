@@ -10,7 +10,7 @@ export function Career() {
       <SectionHeading
         eyebrow="My Career"
         title="14+ years, from writing code to running programs"
-        description="Progressed from hands-on software development into technical project and engineering management, without losing the ability to speak fluently with engineers."
+        description="Developer, then project manager, then both at once, then C-level - and now enterprise programs. The through-line is that I never stopped understanding the work I was managing."
       />
 
       <div className="relative border-l border-white/10 pl-8">

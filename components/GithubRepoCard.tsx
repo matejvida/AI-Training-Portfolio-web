@@ -21,6 +21,9 @@ export function GithubRepoCard({ project, index }: { project: GithubProject; ind
 
   return (
     <motion.article
+      // The slug is the anchor ProjectsSidebar scrolls to; scroll-mt keeps the
+      // card clear of the fixed bars once it lands.
+      id={project.slug}
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
@@ -28,7 +31,7 @@ export function GithubRepoCard({ project, index }: { project: GithubProject; ind
       // min-w-0: as a grid item this defaults to min-width:auto and would
       // stretch to fit the un-wrappable clone command, pushing the page wider
       // than a phone viewport. See the note on the <code> element below.
-      className="glass-card flex min-w-0 flex-col rounded-xl p-6"
+      className="glass-card flex min-w-0 scroll-mt-32 flex-col rounded-xl p-6 md:scroll-mt-20"
     >
       <div className="mb-2 flex items-start justify-between gap-3">
         <div className="flex items-center gap-2">

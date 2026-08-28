@@ -11,11 +11,12 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/matejvida/",
   yearsExperience: 14,
   tagline:
-    "I turn ambiguous problems into shipped software - from hands-on Android architecture to running 40-person, multi-timezone delivery programs for global brands.",
+    "Fourteen years turning ambiguous problems into shipped software - from writing the Android code myself to running a 40-person, three-continent delivery program for NBCUniversal.",
   bio: [
-    "I started as a solo developer on a Java web project the week after graduation and was thrown straight into client communication - a trial by fire that taught me to listen before building anything.",
-    "Over the next decade I grew alongside a software studio that shrank from 25 people back down to 7 and had to be rebuilt: I took on Android development and project management at the same time, then helped establish the studio's engineering standards, git conventions, and delivery processes as CTO.",
-    "Today, as a Technical Project Manager at GlobalLogic, I run complex, multi-team programs for enterprise clients such as NBCUniversal and Vizio - coordinating engineers across continents, tracking risk and budget, and keeping delivery predictable at a scale a small studio never could.",
+    "I started at Clover Studio a few months after graduating: one developer, one Java web project, and - because there was nobody else - the client on the phone. Being unready for that taught me the habit I still lead with. Listen first. Build second.",
+    "I stayed twelve years and grew as the company did, including through a bad stretch where it fell from 25 people to 7. Rebuilding it meant writing Android apps and running projects at the same time, and eventually setting the code conventions, git workflow, and delivery process that made growth repeatable rather than lucky. I finished there at C-level, owning our European portfolio.",
+    "Since 2023 I've been a Technical Project Manager at GlobalLogic, where the scale changed but the job didn't: three concurrent workstreams and about 40 engineers for NBCUniversal, an embedded media player for Vizio built with teams in Dallas and Taiwan, AI tooling for WPP. Daily progress tracking, risk and budget, and being the single point where developers and client teams meet.",
+    "What I'm looking for next is depth rather than breadth - one product, an established team, and enough time to make it genuinely good.",
   ],
   availability: {
     commitment: "Open to part-time or full-time engagements",

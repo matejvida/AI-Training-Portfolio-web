@@ -1,7 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useFormState, useFormStatus } from "react-dom";
-import { Lock } from "lucide-react";
+import { ArrowLeft, Lock } from "lucide-react";
 import { loginAction, type ActionResult } from "./actions";
 
 const initial: ActionResult = { ok: false };
@@ -60,6 +61,14 @@ export function LoginForm({ configured }: { configured: boolean }) {
           </div>
         )}
       </div>
+
+      {/* The global top nav is hidden on /admin, so this is the way back. */}
+      <p className="mt-6 text-center text-sm text-slate-500">
+        <Link href="/" className="inline-flex items-center gap-1.5 transition-colors hover:text-accent-400">
+          <ArrowLeft size={14} />
+          Return to the main page
+        </Link>
+      </p>
     </div>
   );
 }
