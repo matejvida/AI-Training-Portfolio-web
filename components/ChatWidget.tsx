@@ -63,7 +63,7 @@ export function ChatWidget() {
             transition={{ duration: 0.2 }}
             role="dialog"
             aria-label={`Ask about ${profile.name}`}
-            className="glass-card fixed bottom-24 right-4 z-50 flex h-[32rem] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-xl shadow-2xl sm:right-6"
+            className="glass-card fixed bottom-36 right-4 z-50 flex h-[32rem] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-xl shadow-2xl sm:right-6"
           >
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
               <div className="flex items-center gap-2">
@@ -115,7 +115,7 @@ export function ChatWidget() {
         transition={{ duration: 0.3, delay: 0.5 }}
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? "Close chat" : "Open chat"}
-        className="fixed bottom-6 right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-accent-500 text-base-950 shadow-lg shadow-accent-500/20 transition-transform hover:scale-105 sm:right-6"
+        className="fixed bottom-16 right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-accent-500 text-base-950 shadow-lg shadow-accent-500/20 transition-transform hover:scale-105 sm:right-6"
       >
         {open ? <X size={22} /> : <MessageCircle size={22} />}
       </motion.button>

@@ -11,7 +11,7 @@ export default function Home() {
     <>
       <Sidebar />
       {/* Full width minus the sidebar, so the max-w-4xl column below centers in the actual visible area */}
-      <main className="w-full px-6 pt-32 md:pl-64 md:pt-12">
+      <main className="w-full px-6 pb-24 pt-32 md:pl-64 md:pt-12">
         <div className="mx-auto max-w-4xl">
           <Hero />
           <Career />

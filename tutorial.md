@@ -203,19 +203,31 @@ Plus a floating AI chat widget on every public page, and 108 automated tests.
 
 ```
 ┌──────────────────────────────────────────────┐
-│ app/layout.tsx  (wraps every page)           │
-│   BackgroundBlobs · TopNav · ChatWidget      │
-│   ┌────────────────────────────────────────┐ │
-│   │ PageTransition                         │ │
-│   │   ┌──────────────────────────────────┐ │ │
-│   │   │ the current page                 │ │ │
-│   │   │   SectionSidebar + <main>        │ │ │
-│   │   └──────────────────────────────────┘ │ │
-│   └────────────────────────────────────────┘ │
+│ TopNav            (fixed, h-12)              │  ← never scrolls
+├──────────────────────────────────────────────┤
+│ ┌──────────┐ ┌─────────────────────────────┐ │
+│ │ Section  │ │ <main>                      │ │
+│ │ Sidebar  │ │   page content scrolls here │ │  ← the scrolling band
+│ │ (fixed)  │ │                             │ │
+│ └──────────┘ └─────────────────────────────┘ │
+├──────────────────────────────────────────────┤
+│ SiteFooter        (fixed, h-12)              │  ← never scrolls
 └──────────────────────────────────────────────┘
 ```
 
-The layout renders once and stays. Only the innermost part swaps when you navigate — which is exactly what caused the transition bug in Part 3.
+`app/layout.tsx` renders the frame — `BackgroundBlobs`, `TopNav`, `SiteFooter`, `ChatWidget` — and wraps the page in `PageTransition`:
+
+```
+layout
+ ├── BackgroundBlobs      (fixed, decorative)
+ ├── TopNav               (fixed top)
+ ├── PageTransition
+ │    └── the current page  →  SectionSidebar (fixed) + <main> (scrolls)
+ ├── SiteFooter           (fixed bottom)
+ └── ChatWidget           (fixed, floating)
+```
+
+The layout renders once and stays; only the innermost part swaps when you navigate — which is exactly what caused _both_ transition bugs in Part 3. The two `h-12` bars are the reference for a set of hand-derived offsets (page padding, the sidebar's `top-12 bottom-12`, the hero's `min-height`, where the chat button sits). They aren't computed from a shared constant, so changing one bar's height means changing all of them — which is why `CLAUDE.md` has a section devoted to it.
 
 ## What happens when someone loads `/blog`
 

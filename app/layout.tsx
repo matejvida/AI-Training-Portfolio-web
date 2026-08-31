@@ -5,6 +5,7 @@ import { profile } from "@/data/profile";
 import { BackgroundBlobs } from "@/components/BackgroundBlobs";
 import { TopNav } from "@/components/TopNav";
 import { PageTransition } from "@/components/PageTransition";
+import { SiteFooter } from "@/components/SiteFooter";
 import { ChatWidget } from "@/components/ChatWidget";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <BackgroundBlobs />
         <TopNav />
         <PageTransition>{children}</PageTransition>
+        <SiteFooter />
         <ChatWidget />
       </body>
     </html>

@@ -66,7 +66,7 @@ export default defineConfig({
     {
       name: "pages",
       use: { ...devices["Desktop Chrome"] },
-      testMatch: /[\\/](cv|blog|projects|navigation|chat|responsive|sidebar)\.spec\.ts$/,
+      testMatch: /[\\/](cv|blog|projects|navigation|chat|responsive|sidebar|footer)\.spec\.ts$/,
     },
     {
       name: "admin",

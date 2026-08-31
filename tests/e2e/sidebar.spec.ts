@@ -106,12 +106,18 @@ test.describe("Section sidebar", () => {
       expect(gapFromBottom, `${target.name}: footer should hug the bottom of the rail`).toBeLessThan(60);
       expect(gapFromBottom).toBeGreaterThanOrEqual(0);
 
-      // And the rail's bottom is the bottom of the viewport.
-      const viewportHeight = page.viewportSize()!.height;
-      expect(railBox.y + railBox.height, `${target.name}: rail should reach the viewport bottom`).toBeCloseTo(
-        viewportHeight,
+      // The rail spans exactly the band between the two fixed bars.
+      const headerBox = (await page.getByRole("banner").boundingBox())!;
+      const siteFooterBox = (await page.getByRole("contentinfo").boundingBox())!;
+
+      expect(railBox.y, `${target.name}: rail should start at the header's bottom edge`).toBeCloseTo(
+        headerBox.y + headerBox.height,
         0,
       );
+      expect(
+        railBox.y + railBox.height,
+        `${target.name}: rail should stop at the site footer's top edge`,
+      ).toBeCloseTo(siteFooterBox.y, 0);
     });
 
     test(`${target.name}: is fixed, and content is not hidden underneath it`, async ({ page }) => {

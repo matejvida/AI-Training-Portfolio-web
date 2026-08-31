@@ -24,6 +24,7 @@ A personal portfolio site for Matej Vida (Technical Project Manager / Engineerin
 - `app/page.tsx` - the CV page (`/`). Renders `Sidebar` + the CV section components.
 - `app/projects/page.tsx` - the GitHub projects page (`/projects`). Reads from the database and renders `ProjectsSidebar` + a `GithubRepoCard` per project.
 - `app/blog/page.tsx` - the blog (`/blog`). Reads from the database and renders `BlogSidebar` + a `BlogPostCard` per post.
+- `components/SiteFooter.tsx` - the fixed bottom bar (copyright / location). Rendered from `app/layout.tsx` and, like `TopNav`, **returns `null` on `/admin`**. Together the two form the fixed frame the content scrolls inside.
 - `components/TopNav.tsx` - the top bar with the three public page tabs (CV / GitHub / Blog). Lives in `app/layout.tsx`, but **returns `null` on `/admin`** - the admin area is a private tool, not part of the public site's navigation, and has its own "back to the main page" links instead.
 - `components/SectionSidebar.tsx` - **the shared in-page section nav**, used by all three public pages: the CV (`Sidebar.tsx`), GitHub projects (`ProjectsSidebar.tsx`), and the blog (`BlogSidebar.tsx`). It owns the mobile bar, the dropdown, the desktop rail, and the active-section highlight. Change it here rather than duplicating the markup for a fourth caller.
   - The desktop rail is `fixed`, so it never scrolls with the page. Only the item list scrolls, and only when it overflows: the header and footer are `shrink-0` and the `<nav>` is `min-h-0 flex-1 overflow-y-auto`. **`min-h-0` is load-bearing** - without it the flex child refuses to shrink and the rail grows past the viewport instead of scrolling.
@@ -67,22 +68,24 @@ Blog posts and GitHub projects are **not** rendered straight from `data/*.ts` - 
 
 `lib/github.ts` fetches public repo metadata for the admin's "Fetch" button. It refuses non-public repos, times out after 10s, and maps GitHub errors (404 / rate limit) to readable messages. It is only ever called from an authenticated action.
 
-### Layout offset math (fragile - read before touching top spacing)
+### Layout offset math (fragile - read before touching top or bottom spacing)
 
-`TopNav` is a fixed `h-12` (48px) bar rendered on the three public pages (not `/admin`). Everything below it has to account for that, and on mobile every public page stacks a _second_ bar - the sidebar's collapsed bar - on top of it:
+The public pages sit inside a **fixed frame**: `TopNav` is an `h-12` (48px) bar pinned to the top, `SiteFooter` an `h-12` bar pinned to the bottom, and page content scrolls in the band between them. On mobile a _second_ bar - the sidebar's collapsed bar - stacks under `TopNav`. Neither bar renders on `/admin`.
 
-- Every page's top-level content needs at least `pt-12` (or equivalent) to clear `TopNav`.
-- `SectionSidebar`'s desktop `<aside>` starts at `top-12` (not `inset-y-0`), so it sits below `TopNav` instead of under it.
-- `SectionSidebar`'s mobile bar sits at `top-12` (below `TopNav`), and its dropdown at `top-[6.25rem]` (48px + the ~52px mobile bar height). All three public pages inherit this, so fixing it once fixes all of them.
-- All three public pages (`app/page.tsx`, `app/projects/page.tsx`, `app/blog/page.tsx`) have a sidebar, so all three use `pt-32 md:pt-12` and `md:pl-64`. `app/admin/page.tsx` has neither a `TopNav` nor a sidebar, so it just uses `pt-16`.
-- `Hero`'s `min-h-[calc(100vh-6.25rem)]` (mobile) / `md:min-h-[calc(100vh-3rem)]` (desktop) mirror the same offsets so the hero still fills the remaining viewport height.
+Everything below is derived from those two heights, not from a shared constant, so they have to be changed together:
+
+- `SectionSidebar`'s desktop `<aside>` spans `top-12` to `bottom-12`, i.e. exactly the band between the two bars.
+- `SectionSidebar`'s mobile bar sits at `top-12` (below `TopNav`), and its dropdown at `top-[6.25rem]` (48px + the ~52px mobile bar height). All three public pages inherit this.
+- All three public pages use `pt-32 md:pt-12` (clearing the stacked bars on mobile, just `TopNav` on desktop), `pb-24` (clearing `SiteFooter`), and `md:pl-64` (clearing the rail). `app/admin/page.tsx` has no bars at all, so it just uses `pt-16 pb-24`.
+- `Hero`'s `min-h-[calc(100vh-9.25rem)]` (mobile: 48px nav + 52px section bar + 48px footer) and `md:min-h-[calc(100vh-6rem)]` (desktop: 48px nav + 48px footer) mirror the same offsets so the hero fills exactly the visible band.
 - `BlogPostCard` and `GithubRepoCard` use `scroll-mt-32 md:scroll-mt-20` so sidebar-triggered scrolling doesn't land them underneath the fixed bars.
+- `ChatWidget`'s button sits at `bottom-16` and its panel at `bottom-36`, both above `SiteFooter`. If the footer's height changes, these move with it.
 
-If you resize `TopNav` or `SectionSidebar`'s mobile bar, update all of the above together - they're derived from each other's heights, not from a shared constant.
+`tests/e2e/footer.spec.ts` asserts the frame stays pinned, the rail spans exactly the band between the bars, and no content is left trapped behind the footer at the bottom of a page. Run it after touching any of the above.
 
 ### Other fixed-overlay gotcha
 
-`ChatWidget`'s button is fixed in the bottom-right corner and floats over page content. The hero's availability badges carry a `pr-20 sm:pr-0` gutter specifically to stay out of that band on mobile - don't remove it without re-checking the overlap.
+`ChatWidget`'s button is fixed in the bottom-right corner and floats over page content. The hero's availability badges carry a `pr-20 sm:pr-0` gutter specifically to stay out of that band on mobile - don't remove it without re-checking the overlap. The button also has to clear `SiteFooter`; `tests/e2e/footer.spec.ts` checks that on desktop and mobile.
 
 ## Conventions to follow
 

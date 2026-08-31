@@ -1,6 +1,6 @@
 # Matej Vida - Portfolio Site
 
-A portfolio site built with [Next.js](https://nextjs.org/), TypeScript, and Tailwind CSS. It has three pages, switched via an animated top nav:
+A portfolio site built with [Next.js](https://nextjs.org/), TypeScript, and Tailwind CSS. A fixed top nav and bottom footer frame the page, with content scrolling between them. Three pages, switched via the top nav:
 
 - **CV** (`/`) - a one-page resume with a fixed left-hand section menu, presenting background, career history, notable projects, skills, and a contact form.
 - **GitHub** (`/projects`) - GitHub repositories with descriptions, the reasoning behind each one, and clone instructions, navigable from a left-hand sidebar.
@@ -67,6 +67,7 @@ components/
   sections/            One section component per CV section (About, Career, ...)
   ui/                  Small, reusable presentational components
   TopNav.tsx           Top bar for the three public pages (hidden on /admin)
+  SiteFooter.tsx       Fixed bottom bar (hidden on /admin)
   PageTransition.tsx   Enter animation between pages
   SectionSidebar.tsx   Shared in-page section nav (used by all three pages)
   Sidebar.tsx          The CV page's section menu (wraps SectionSidebar)
@@ -219,6 +220,7 @@ The first run downloads a browser (`npx playwright install chromium`) if you don
 ### What it covers
 
 - **Every page** (`/`, `/projects`, `/blog`, `/admin`) - each section, and every job, school, certification, project, skill and blog post asserted against the same `data/*.ts` the site renders from, so adding content extends the coverage rather than leaving a gap.
+- **The fixed frame** - that the top bar and bottom footer stay pinned while content scrolls between them, that the sidebar spans exactly that band, and that nothing is left trapped behind the footer at the bottom of a page.
 - **The section sidebars** - on all three public pages: that they list every entry, scroll the right thing into view, mark the current one, stay fixed while the page scrolls **and after navigating between pages**, pin their footer to the bottom, and scroll internally only when they have more entries than fit.
 - **Navigation** - every ordered pair of pages, the sidebar admin link, browser back/forward, rapid clicking, re-clicking the current page, and that the top nav is hidden on `/admin` where the return link takes its place.
 - **Animations** - that content is actually _opaque_ once animations settle, not merely present (see below).

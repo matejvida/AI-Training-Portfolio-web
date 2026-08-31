@@ -139,21 +139,22 @@ test.describe("Login throttling", () => {
     const field = page.getByLabel("Password", { exact: true });
     const submit = page.getByRole("button", { name: "Sign in" });
 
+    // Match either outcome with one locator and *wait* for it, rather than
+    // polling for the lockout message immediately after clicking: the server
+    // action is still in flight at that point, so an immediate `isVisible()`
+    // reports false and the test then waits for a message that never comes.
+    const outcome = page.getByText(/Incorrect password\.|Too many failed attempts/);
+
     let lockedOutAfter: number | null = null;
     for (let attempt = 1; attempt <= 12; attempt++) {
       await field.fill(`wrong-guess-${attempt}`);
       await submit.click();
 
-      if (
-        await page
-          .getByText(/Too many failed attempts/)
-          .isVisible()
-          .catch(() => false)
-      ) {
+      await expect(outcome, `attempt ${attempt} should produce a message`).toBeVisible();
+      if (/Too many failed attempts/.test(await outcome.innerText())) {
         lockedOutAfter = attempt;
         break;
       }
-      await expect(page.getByText("Incorrect password.")).toBeVisible();
     }
 
     expect(lockedOutAfter, "brute-force attempts should be throttled").not.toBeNull();

@@ -85,14 +85,17 @@ export function SectionSidebar({
       </AnimatePresence>
 
       {/*
-        Desktop left rail. `fixed` keeps it still while the page scrolls; the
-        header and footer stay put and only the item list scrolls, so a long
-        list (a blog with many posts) never pushes the footer out of reach.
+        Desktop left rail. `fixed` keeps it still while the page scrolls, and
+        it spans the band between the two fixed bars (`top-12` clears TopNav,
+        `bottom-12` clears SiteFooter). Its own header and footer stay put and
+        only the item list scrolls, so a long list (a blog with many posts)
+        never pushes the contact links out of reach.
+
         `min-h-0` on the nav is what actually lets it scroll - without it a
         flex child refuses to shrink below its content and the rail grows
         past the viewport instead.
       */}
-      <aside className="fixed bottom-0 left-0 top-12 z-30 hidden w-64 flex-col border-r border-white/5 bg-base-950/60 px-6 py-10 backdrop-blur md:flex">
+      <aside className="fixed bottom-12 left-0 top-12 z-30 hidden w-64 flex-col border-r border-white/5 bg-base-950/60 px-6 py-10 backdrop-blur md:flex">
         <div className="shrink-0">
           <div className="mb-10">
             <p className="font-mono text-lg font-semibold text-slate-100">{title}</p>

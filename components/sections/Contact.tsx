@@ -149,10 +149,6 @@ export function Contact() {
           {status === "error" && <p className="text-sm text-red-400">{errorMessage}</p>}
         </motion.form>
       </div>
-
-      <p className="mt-16 text-center text-xs text-slate-600">
-        © {new Date().getFullYear()} {profile.name}. Built with Next.js.
-      </p>
     </section>
   );
 }
